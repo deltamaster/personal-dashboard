@@ -58,6 +58,7 @@ FC runtime env for the dashboard API (set by Terraform and refreshed on Deploy A
 | Web bucket JS/CSS, `/travel/images/…`, `/movies/posters/…` | 200 via CDN |
 | `https://www.huhansen.cn/songs/` | Public song list |
 | `GET https://www.huhansen.cn/api/songs` | 200 JSON, no cookie |
+| TLS on `pd.huhansen.cn` and `www.huhansen.cn` | Browser-trusted CAS cert; renew with [tls-renewal.md](./tls-renewal.md) |
 
 ---
 

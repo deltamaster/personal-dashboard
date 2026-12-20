@@ -13,6 +13,7 @@
 | Human-oriented product overview | [README.md](./README.md) |
 | Public site hero layout | [public-site/LAYOUT.md](./public-site/LAYOUT.md) |
 | Terraform stacks, CDN/DNS, OTS tables | [terraform/README.md](./terraform/README.md) |
+| Renew Shanghai CDN HTTPS certificates | [docs/tls-renewal.md](./docs/tls-renewal.md) |
 
 Do not duplicate content across these files. If something conflicts, **AGENTS.md wins**.
 
@@ -251,6 +252,7 @@ AGENTS.md
 - [ ] New infra follows [§ Cost control](./AGENTS.md#cost-control-principles) — no existence/reserved billing without explicit need
 - [ ] Portfolio `updated_at` only changes on valuation edits (see spec § Computed fields)
 - [ ] OTS has **no search indexes** — app uses `GetRange` + client-side filter; indexes incur `#search_index` 预留读能力 with no benefit (see [TECHNICAL_SPEC.md § Query strategy](./TECHNICAL_SPEC.md#query-strategy--no-search-indexes))
+- [ ] Shanghai CDN CertificateIds in `terraform/env/cn-shanghai.tfvars` match the live unexpired CAS certs ([docs/tls-renewal.md](./docs/tls-renewal.md))
 
 ---
 

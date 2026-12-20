@@ -200,7 +200,7 @@ variable "oss_www_bucket" {
 }
 
 variable "www_cdn_cas_cert_id" {
-  description = "CAS CertificateId for www CDN HTTPS. Required for HTTPS on www.huhansen.cn (order via scripts/cdn-ensure-cas-cert.sh)."
+  description = "CAS CertificateId for www CDN HTTPS. Required for HTTPS on www.huhansen.cn (see docs/tls-renewal.md)."
   type        = string
   default     = ""
 }
