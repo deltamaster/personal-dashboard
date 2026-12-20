@@ -524,10 +524,23 @@ export function projectLngLat([lng, lat]: [number, number]): [number, number] {
   return applyProjectionBands(lng, lat, x, y);
 }
 
+/**
+ * Pixel nudge after projection (SVG: +x east, +y south).
+ * SW Yunnan sits too far NW on @svg-maps/china because the affine fit
+ * pins 昆明 to the province centroid.
+ */
+const PLACE_NUDGE: Record<string, [number, number]> = {
+  腾冲: [10, 7],
+  芒市: [10, 8],
+  西双版纳: [8, 10],
+};
+
 export function resolveProjectedPoint(name: string): [number, number] | null {
   const key = resolvePlaceKey(name);
   if (!key) return null;
-  return projectLngLat(COORDS[key]);
+  const [x, y] = projectLngLat(COORDS[key]);
+  const nudge = PLACE_NUDGE[key];
+  return nudge ? [x + nudge[0], y + nudge[1]] : [x, y];
 }
 
 function routeArcControl(
