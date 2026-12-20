@@ -8,7 +8,7 @@ Source: `public-site/` → OSS `huhansen-www` → CDN `www.huhansen.cn` (Shangha
 
 ## Scope
 
-These rules apply to the **hero banner** (头图) and its relationship to the first **PROFILE** panel on **narrow viewports** (phone portrait, phone landscape, tablet portrait).
+These rules apply to the **hero banner** (头图) and its relationship to the first **PROFILE** panel on **narrow viewports** (phone portrait, phone landscape, tablet portrait). Default HTML subtitle is Chinese (`信息技术部`); English i18n uses `Engineering`.
 
 ---
 
@@ -81,7 +81,7 @@ Taller than phone via **symmetric padding only** — no `min-height` (avoids a l
 
 ```html
 <!-- Correct: one line, no prompt, no indent -->
-<p class="hero-subtitle">Executive Director · Engineering · Goldman Sachs</p>
+<p class="hero-subtitle">Executive Director · 信息技术部 · Goldman Sachs</p>
 
 <!-- Wrong: > prefix and line breaks create misaligned indent -->
 <p class="hero-subtitle">
