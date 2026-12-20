@@ -1,13 +1,15 @@
 # Deployment Runbook
 
-Alibaba Cloud provisioning and deploy steps. Constants and env vars: [AGENTS.md](../AGENTS.md). OTS table schemas: [TECHNICAL_SPEC.md](../TECHNICAL_SPEC.md).
+Alibaba Cloud provisioning and deploy steps. Constants and env vars: [AGENTS.md](../AGENTS.md). OTS table schemas: [TECHNICAL_SPEC.md](../TECHNICAL_SPEC.md). Terraform detail: [terraform/README.md](../terraform/README.md).
 
-**Preferred:** [terraform/README.md](../terraform/README.md) — OTS, OSS, FC, CDN via GitHub Actions **Terraform** workflow. RAM user + role are **not** created by Terraform (use existing credentials + AssumeRole).
+**Preferred:** Terraform via GitHub Actions **Terraform** workflow — OTS, OSS, FC, CDN. RAM user + role are **not** created by Terraform (existing credentials + AssumeRole).
 
 | Stack | Region | Domain | Terraform | Deploy on `main` push |
 |---|---|---|---|---|
 | Shanghai (prod) | `cn-shanghai` | `pd.huhansen.cn` | yes | yes |
 | QA | `ap-southeast-1` | `pd-qa.huhansen.com` | auto on non-`main` push | other branches only |
+
+The public site (`www.huhansen.cn`) is provisioned on the Shanghai stack only.
 
 ---
 
@@ -17,7 +19,7 @@ Run **Actions → Terraform → apply** for the target stack. Shanghai requires 
 
 After first apply:
 
-1. Add DNS records (Alibaba DNS for `.cn` — see [terraform/README.md § CDN + DNS](../terraform/README.md))
+1. Add DNS records (Alibaba DNS for `.cn`, Cloudflare for QA `.com` — see [terraform/README.md § CDN + DNS](../terraform/README.md))
 2. Add Azure redirect URI for the stack subdomain
 3. Run **Deploy API** then **Deploy Web** for that stack
 
@@ -27,15 +29,18 @@ After first apply:
 
 ## 2. Deploy
 
-**Push to `main`:** **Deploy Web** and **Deploy API** run automatically for Shanghai prod. Non-`main` branches deploy QA only. Manual runs: pick a single stack in workflow_dispatch.
+**Push to `main`:** **Deploy Web** and **Deploy API** run for Shanghai prod (skipped when the push is only Markdown / `docs/**`). Non-`main` branches deploy QA only. Manual runs: pick a single stack in `workflow_dispatch`.
 
 | Artifact | Build | Destination |
 |---|---|---|
-| Static UI | `npm run build` → `out/` | OSS web bucket |
+| Static UI | `npm run build` → `out/` | OSS web bucket (`huhansen-web` / `pd-web-qa`) |
 | Public site | `public-site/` (static HTML) | OSS `huhansen-www` → `www.huhansen.cn` |
-| API | `npm run build:api` → `api.zip` | OSS vault → FC custom runtime |
+| Dashboard API | `npm run build:api` + `package:api` → `api.zip` | OSS vault → FC custom runtime |
+| Public songs API | `functions/www-songs/` | OSS vault `fc/www-songs.zip` → FC `www-songs` |
 
-**Public site (`www.huhansen.cn`):** provision via Terraform (Shanghai stack, `create_www_site = true`). Deploy pages with **Actions → Deploy Public Site** or push changes under `public-site/`. The song list page is `public-site/songs/` (`/songs/`). Its data is OTS table `www_songs` (JSON `tags` array; no tag means public; `hidden` and `learning` are omitted from the public list), read by FC `www-songs` at `GET /api/songs` (pay-per-invocation, `minInstances` 0). Signed-in edits happen on the dashboard at `/songs/` (`requireSession` on every songs API handler). Deploy that function with **Actions → Deploy www songs API** after Terraform creates it, then import rows with `node scripts/www-songs.mjs --prod import --from mysonglist`. DNS: CNAME `www` → Terraform output `www_cdn_cname`. Hero layout/typography constraints: [public-site/LAYOUT.md](../public-site/LAYOUT.md).
+FC runtime env for the dashboard API (set by Terraform and refreshed on Deploy API) includes Auth.js vars, OTS, vault + web bucket names, and `OSS_MEDIA_BUCKET` equal to the web bucket. `AUTH_URL` must be the stack CDN origin.
+
+**Public site (`www.huhansen.cn`):** provision via Terraform (Shanghai stack, `create_www_site = true`). Deploy pages with **Actions → Deploy Public Site** or a `main` push under `public-site/`. Song list page: `public-site/songs/` (`/songs/`). Data: OTS `www_songs`. Public read: FC `www-songs` at `GET /api/songs` (pay-per-invocation, provision target 0). Dashboard edits: `/songs/` with `requireSession` on songs API handlers. Deploy `www-songs` with **Actions → Deploy www songs API** after Terraform creates it. Optional import: `node scripts/www-songs.mjs --prod import --from mysonglist`. DNS: CNAME `www` → Terraform output `www_cdn_cname`. Hero layout: [public-site/LAYOUT.md](../public-site/LAYOUT.md).
 
 ---
 
@@ -44,13 +49,15 @@ After first apply:
 | Check | Expected |
 |---|---|
 | `https://pd.huhansen.cn/` | Static shell loads |
-| `/auth/signin` | Microsoft button |
+| `/auth/signin/` | Microsoft button |
 | Sign in as allowlisted email | Dashboard + session cookie |
-| Sign in as other account | `/auth/error` |
-| `GET /api/portfolio/holdings` without cookie | 401 |
+| Sign in as other account | `/auth/error/` |
+| `GET /api/portfolio/holdings/` without cookie | 401 |
 | Same with session | 200 JSON |
-| Vault object URL without signature | 403 |
-| Web bucket JS/CSS URL | 200 public |
+| Vault object URL without credentials | 403 |
+| Web bucket JS/CSS, `/travel/images/…`, `/movies/posters/…` | 200 via CDN |
+| `https://www.huhansen.cn/songs/` | Public song list |
+| `GET https://www.huhansen.cn/api/songs` | 200 JSON, no cookie |
 
 ---
 
@@ -66,4 +73,4 @@ Watch for bill lines that charge while idle: OTS `#search_index` **预留读能�
 
 ## 5. Migration
 
-Deferred. See [TECHNICAL_SPEC.md § Migration](../TECHNICAL_SPEC.md#migration-deferred).
+One-off import scripts: [TECHNICAL_SPEC.md § Migration](../TECHNICAL_SPEC.md#migration).

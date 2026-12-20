@@ -22,16 +22,16 @@ Both stacks use the **same** GitHub environment secrets. `auth_url` / `domain` c
 
 ## QA stack — full hosted clone (`env/qa.tfvars`)
 
-QA is a **hosted clone of prod** on the same Terraform root (not a separate root): static frontend on OSS + **FC API** + CDN at `pd-qa.huhansen.com`, with **Microsoft auth enforced** (no bypass). It reuses all prod FC/CDN logic; only the names/domain differ.
+QA is a **hosted dashboard clone of prod** on the same Terraform root (not a separate root): static frontend on OSS + **FC API** + CDN at `pd-qa.huhansen.com`, with **Microsoft auth enforced** (no bypass). It reuses prod FC/CDN logic; names/domain differ. The public `www` site and FC `www-songs` are Shanghai-only (`create_www_site` is unset on QA).
 
 | Resource | QA name |
 |---|---|
-| OTS | `pd-dash-qa` (+ 7 tables, no search indexes) |
-| OSS | `pd-web-qa` (public static + photos), `pd-vault-qa` (private; holds `fc/api-qa.zip`) |
+| OTS | `pd-dash-qa` (8 tables including `www_songs`, no search indexes) |
+| OSS | `pd-web-qa` (public static + visit photos), `pd-vault-qa` (private; holds `fc/api-qa.zip`) |
 | FC v3 | `api-qa` + HTTP trigger + custom domain `api.pd-qa.huhansen.com` |
 | CDN | `pd-qa.huhansen.com` → `/*` web bucket, `/api/*` → FC |
 
-State key: **`terraform-state-qa-hosted`** (distinct from the retired data-only root). **Push to any non-`main` branch** that touches `terraform/**` runs **Terraform → apply** on QA automatically (same as Deploy API/Web). Manual override: **Actions → Terraform → stack `qa`**. The apply job runs `scripts/import-existing.sh` first (`FC_FUNCTION=api-qa`, `CDN_DOMAIN=pd-qa.huhansen.com`) so the OTS instance / buckets / CDN domain already created earlier are **adopted**, then reconfigured (CDN origin → web bucket + `/api/*` rules).
+State key: **`terraform-state-qa-hosted`** (distinct from the retired data-only root). **Push to any non-`main` branch** that touches `terraform/**` runs **Terraform → apply** on QA automatically (same as Deploy API/Web). Manual override: **Actions → Terraform → stack `qa`**. The apply job runs `terraform/scripts/import-existing.sh` first (`FC_FUNCTION=api-qa`, `CDN_DOMAIN=pd-qa.huhansen.com`) so the OTS instance / buckets / CDN domain already created earlier are **adopted**, then reconfigured (CDN origin → web bucket + `/api/*` rules).
 
 > ⚠️ Review the **plan** before apply — confirm it shows adopt/update, not destroy of `pd-dash-qa` (QA data).
 
@@ -54,7 +54,7 @@ API runs as **FC Custom Runtime** — no ACR or Docker required. **CDN** (when `
 
 Both prod and QA use `create_cdn_domain = true` (`env/cn-shanghai.tfvars`, `env/qa.tfvars`). If you already created the domain in the console, the import script adopts it before apply.
 
-**Shanghai FC runtime migration:** if an old `custom-container` function exists, `import-existing.sh` deletes it via **AssumeRole** (raw RAM user lacks `fc:DeleteFunction`), clears Terraform state, and skips re-import so apply creates `custom.debian10` zip runtime. Do not re-import the legacy function manually.
+**Shanghai FC runtime migration:** if an old `custom-container` function exists, `terraform/scripts/import-existing.sh` deletes it via **AssumeRole** (raw RAM user lacks `fc:DeleteFunction`), clears Terraform state, and skips re-import so apply creates `custom.debian10` zip runtime. Do not re-import the legacy function manually.
 
 ## 1. GitHub secrets
 
@@ -64,7 +64,7 @@ Add these to the **`personal-dashboard`** environment:
 |---|---|
 | `ALIBABA_CLOUD_*`, `ALIBABA_CLOUD_ROLE_ARN` | RAM user (AssumeRole only) + `resourceadmin` role — used by Terraform, FC runtime, and local `.env.local` |
 | `AUTH_*` | Auth.js + Azure OAuth |
-| `AUTH_URL` | Shanghai prod — `https://pd.huhansen.cn` (overrides tfvars on cn-shanghai apply) |
+| `AUTH_URL` | Optional. Shanghai plan/apply overrides tfvars `auth_url` when this secret is set — keep `https://pd.huhansen.cn`. QA uses `env/qa.tfvars` (`https://pd-qa.huhansen.com`). |
 
 ## 2. Run provisioning
 
@@ -93,7 +93,7 @@ Terraform manages CDN when `create_cdn_domain = true`. After apply, copy output 
 
 ### Shanghai prod — `pd.huhansen.cn` (Alibaba DNS, ICP complete)
 
-**Before first CDN apply:** verify root domain `huhansen.cn` in CDN (one-time). CI runs `scripts/cdn-verify-root-domain.sh`; if verification fails, Terraform still applies OTS/OSS/FC but skips CDN (`create_cdn_domain=false`).
+**Before first CDN apply:** verify root domain `huhansen.cn` in CDN (one-time). CI runs `terraform/scripts/cdn-verify-root-domain.sh`; if verification fails, Terraform still applies OTS/OSS/FC but skips CDN (`create_cdn_domain=false`).
 
 Add this TXT record in **Alibaba Cloud DNS** for `huhansen.cn`:
 
@@ -119,7 +119,7 @@ Wait ~10 minutes, then re-run **Terraform apply**. After verification succeeds, 
 
 **TLS policy:** Terraform sets CDN `https_tls_version` on HTTPS domains (`cdn_tls.tf`): TLS 1.0/1.1 off, TLS 1.2/1.3 on, `ciphersuitegroup = strict` (Enhanced cipher suite). Applies to `pd.huhansen.cn` and `www.huhansen.cn` when HTTPS is active.
 
-Optional: `scripts/cdn-ensure-cas-cert.sh` can order a free DV cert locally/CI if you leave `cdn_cas_cert_id` empty — not used in the default Shanghai workflow.
+Optional: `terraform/scripts/cdn-ensure-cas-cert.sh` can order a free DV cert locally/CI if you leave `cdn_cas_cert_id` empty — not used in the default Shanghai workflow.
 
 CDN scope: **仅中国内地**. Static origin: `huhansen-web.oss-cn-shanghai.aliyuncs.com`.
 
@@ -134,7 +134,7 @@ Static cyberpunk intro page plus the song list at `/songs/`. Source: `public-sit
 |---|---|---|
 | CNAME | `www` | Terraform output `www_cdn_cname` |
 
-3. **HTTPS:** order a CAS DV cert for `www.huhansen.cn` (`CDN_DOMAIN=www.huhansen.cn bash scripts/cdn-ensure-cas-cert.sh`), set `www_cdn_cas_cert_id` in `env/cn-shanghai.tfvars`, re-apply
+3. **HTTPS:** order a CAS DV cert for `www.huhansen.cn` (`CDN_DOMAIN=www.huhansen.cn bash terraform/scripts/cdn-ensure-cas-cert.sh`), set `www_cdn_cas_cert_id` in `env/cn-shanghai.tfvars`, re-apply
 4. **Deploy:** push changes under `public-site/` or run **Actions → Deploy Public Site**. Song API code (`functions/www-songs/`) deploys with **Deploy www songs API** after this stack creates the function.
 5. **Import the playlist** (once the table exists): `node scripts/www-songs.mjs --prod import --from mysonglist`
 
@@ -146,13 +146,13 @@ Static cyberpunk intro page plus the song list at `/songs/`. Source: `public-sit
 | `.css`, `.js`, images, fonts | 30 days | `max-age=2592000` |
 | `robots.txt`, `sitemap.xml` | 1 hour | `max-age=3600` |
 
-Dashboard (`pd.huhansen.cn`) uses the same static-asset CDN rules; Next.js hashed files under `_next/static/` get `immutable` + 1 year at upload.
+Dashboard (`pd.huhansen.cn`) uses the same static-asset CDN rules; Next.js hashed files under `_next/static/` get `immutable` + 1 year at upload. Visit photos and movie posters live on the same public web bucket and are served through this CDN.
 
 Footer displays ICP: 沪ICP备2026030261号-1
 
 ## FC custom domain state (all stacks)
 
-`terraform/moved.tf` records the `api` → `api[0]` address change when `create_fc_custom_domain` gained `count`. **Before every apply**, `scripts/import-existing.sh` runs `reconcile_fc_custom_domain_state`:
+`terraform/moved.tf` records the `api` → `api[0]` address change when `create_fc_custom_domain` gained `count`. **Before every apply**, `terraform/scripts/import-existing.sh` runs `reconcile_fc_custom_domain_state`:
 
 | Situation | Action |
 |---|---|
@@ -179,12 +179,21 @@ Previously removed indexes: `idx_holdings`, `idx_visits`, `idx_flights`, `idx_tr
 
 ## What gets created
 
+### QA (`env/qa.tfvars`)
+
+| Resource | Name |
+|---|---|
+| OTS | `pd-dash-qa` (8 tables, including `www_songs`, no search indexes) |
+| OSS | `pd-web-qa`, `pd-vault-qa` |
+| FC v3 | `api-qa` (provision target 0) |
+| CDN | `pd-qa.huhansen.com` |
+
 ### Shanghai prod (`env/cn-shanghai.tfvars`)
 
 | Resource | Name |
 |---|---|
 | OTS | `pd-dashboard` (8 tables, including `www_songs`, no search indexes) |
-| OSS | `huhansen-web`, `personal-dashboard-vault` |
+| OSS | `huhansen-web` (public static + photos + posters), `personal-dashboard-vault` (private FC zips) |
 | OSS (public site) | `huhansen-www` → CDN `www.huhansen.cn` |
 | FC v3 | `api`, `www-songs` (`/api/songs` on `www.huhansen.cn`, provision target 0) |
 | Songs | `www_songs` on the dashboard instance; public read is FC `www-songs` |
