@@ -6,7 +6,7 @@
     <title>工具箱 | Hansen Hu</title>
     <meta
       name="description"
-      content="完全在浏览器本地运行的实用工具：X.509 证书解析、图片裁切压缩、JWT 解码、Base64、哈希和 URL 编解码。文件不会上传。"
+      content="完全在浏览器本地运行的实用工具：X.509 证书解析、图片裁切压缩、JWT 解码、Base64、哈希、URL 编解码、JSON、时间、二维码和 CIDR。文件不会上传。"
     />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.huhansen.cn/tools/" />
@@ -18,7 +18,7 @@
       href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/tools/tools.css?v=5" />
+    <link rel="stylesheet" href="/tools/tools.css?v=16" />
   </head>
   <body data-page="hub">
     <div class="scanlines" aria-hidden="true"></div>
@@ -81,6 +81,26 @@
           <p data-i18n="hub.urlDesc">百分号编码查询参数、完整 URI，或按表单规则处理空格。</p>
           <span class="tool-open" data-i18n="hub.open">打开工具</span>
         </a>
+        <a class="tool-card" href="/tools/json/">
+          <h2 data-i18n="hub.jsonTitle">JSON 工具</h2>
+          <p data-i18n="hub.jsonDesc">格式化、压缩、校验 JSON，并用常用 jq 表达式提取字段。</p>
+          <span class="tool-open" data-i18n="hub.open">打开工具</span>
+        </a>
+        <a class="tool-card" href="/tools/time/">
+          <h2 data-i18n="hub.timeTitle">时间工具</h2>
+          <p data-i18n="hub.timeDesc">在 Unix 时间戳、ISO 时间和指定时区之间转换。</p>
+          <span class="tool-open" data-i18n="hub.open">打开工具</span>
+        </a>
+        <a class="tool-card" href="/tools/qr/">
+          <h2 data-i18n="hub.qrTitle">二维码生成</h2>
+          <p data-i18n="hub.qrDesc">把文本或链接生成二维码，并下载 PNG。</p>
+          <span class="tool-open" data-i18n="hub.open">打开工具</span>
+        </a>
+        <a class="tool-card" href="/tools/cidr/">
+          <h2 data-i18n="hub.cidrTitle">CIDR 子网计算</h2>
+          <p data-i18n="hub.cidrDesc">查看 IPv4 网段，并在表格里拆分或合并子网。</p>
+          <span class="tool-open" data-i18n="hub.open">打开工具</span>
+        </a>
       </div>
     </main>
     <footer class="site-footer">
@@ -91,7 +111,7 @@
         </a>
       </p>
     </footer>
-    <script src="/tools/i18n.js?v=2"></script>
-    <script src="/tools/tools.js?v=2"></script>
+    <script src="/tools/i18n.js?v=6"></script>
+    <script src="/tools/tools.js?v=5"></script>
   </body>
 </html>

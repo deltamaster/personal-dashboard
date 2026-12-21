@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>时间工具 | 工具箱</title>
+    <meta name="description" content="在浏览器本地关注常用时区，实时对照，并在 Unix 时间戳、ISO 与多个时区之间转换。" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://www.huhansen.cn/tools/time/" />
+    <meta name="theme-color" content="#050508" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/tools/tools.css?v=16" />
+  </head>
+  <body data-page="time">
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="grid-floor" aria-hidden="true"></div>
+    <header class="site-header">
+      <div class="status-bar">
+        <span class="status-dot"></span>
+        <span>SYS.ONLINE</span>
+        <span>|</span>
+        <span id="clock">--:--:--</span>
+        <span>|</span>
+        <div class="lang-switch" role="group" data-i18n-attr="aria-label:nav.lang">
+          <button type="button" class="lang-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
+          /
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+      <nav class="tools-nav">
+        <a href="/" data-i18n="nav.home">首页</a>
+        <a href="/tools/" data-i18n="nav.tools">工具箱</a>
+      </nav>
+    </header>
+    <main>
+      <div class="hero-block">
+        <p class="kicker" data-i18n="time.kicker">// CLOCK</p>
+        <h1 data-i18n="time.title">TIME</h1>
+        <p class="lead" data-i18n="time.lead">关注常用时区，实时对照当前时间，并把任意时刻换算到这些时区。关注列表保存在本机。</p>
+      </div>
+      <section class="panel">
+        <div class="panel-header"><h2 data-i18n="time.watch">关注的时区</h2></div>
+        <div class="panel-body">
+          <div class="controls zone-add-row">
+            <div class="field zone-add-field">
+              <label for="watch-zone" data-i18n="time.addZone">添加时区</label>
+              <div class="zone-picker" data-zone-picker>
+                <input id="watch-zone" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" data-i18n-attr="placeholder:time.searchZone" />
+                <input type="hidden" data-zone-value />
+                <ul class="zone-picker-list" hidden role="listbox"></ul>
+              </div>
+            </div>
+            <div class="actions">
+              <button type="button" id="add-zone-btn" data-i18n="time.add">添加</button>
+            </div>
+          </div>
+          <p class="hint" data-i18n="time.watchHint">列表保存在这台设备的浏览器里，下次打开仍会保留。</p>
+          <ul id="watch-list" class="zone-watch"></ul>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-header"><h2 data-i18n="time.live">实时对照</h2></div>
+        <div class="panel-body table-wrap">
+          <table class="zone-table" id="live-table">
+            <thead>
+              <tr>
+                <th data-i18n="time.colZone">时区</th>
+                <th data-i18n="time.colTime">当前时间</th>
+                <th data-i18n="time.weekday">星期</th>
+              </tr>
+            </thead>
+            <tbody id="live-body"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-header"><h2 data-i18n="time.input">输入</h2></div>
+        <div class="panel-body">
+          <div class="controls">
+            <div class="field" style="flex:2 1 16rem">
+              <label for="time-input" data-i18n="time.value">时间或时间戳</label>
+              <input id="time-input" type="text" spellcheck="false" data-i18n-attr="placeholder:time.placeholder" />
+            </div>
+            <div class="field" style="flex:2 1 14rem">
+              <label for="time-zone" data-i18n="time.zone">无时区时间按此时区理解</label>
+              <div class="zone-picker" data-zone-picker>
+                <input id="time-zone" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" data-i18n-attr="placeholder:time.searchZone" />
+                <input type="hidden" data-zone-value />
+                <ul class="zone-picker-list" hidden role="listbox"></ul>
+              </div>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" id="convert-btn" data-i18n="time.convert">转换</button>
+            <button type="button" id="now-btn" data-i18n="time.now">现在</button>
+            <button type="button" id="clear-btn" data-i18n="time.clear">清空</button>
+          </div>
+        </div>
+      </section>
+      <section class="panel result">
+        <div class="panel-header"><h2 data-i18n="hub.result">结果</h2></div>
+        <div class="panel-body">
+          <p id="result-empty" class="empty" data-i18n="time.empty">转换结果会显示在这里。</p>
+          <p id="result-error" class="status-pill is-error" hidden></p>
+          <dl class="kv" id="time-result" hidden></dl>
+          <div class="table-wrap" id="convert-wrap" hidden>
+            <table class="zone-table">
+              <thead>
+                <tr>
+                  <th data-i18n="time.colZone">时区</th>
+                  <th data-i18n="time.colConverted">换算时间</th>
+                  <th data-i18n="time.weekday">星期</th>
+                </tr>
+              </thead>
+              <tbody id="convert-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>© <span id="year"></span> Hansen Hu</p>
+      <p><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" data-i18n="footer.icp">沪ICP备2026030261号-1</a></p>
+    </footer>
+    <script src="/tools/i18n.js?v=6"></script>
+    <script src="/tools/tools.js?v=5"></script>
+    <script src="/tools/time/time-logic.js?v=4"></script>
+    <script src="/tools/time/time.js?v=7"></script>
+  </body>
+</html>
