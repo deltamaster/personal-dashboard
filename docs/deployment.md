@@ -61,6 +61,7 @@ FC runtime env for the dashboard API (set by Terraform and refreshed on Deploy A
 | `GET https://www.huhansen.cn/api/songs` | 200 JSON, no cookie |
 | `https://www-qa.huhansen.com/` | QA public site homepage |
 | `https://www-qa.huhansen.com/songs/` | QA public song list |
+| `https://www-qa.huhansen.com/tools/` | QA browser-only toolbox |
 | `GET https://www-qa.huhansen.com/api/songs` | 200 JSON, no cookie |
 
 ---
