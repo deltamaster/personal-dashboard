@@ -427,7 +427,7 @@ label.file-btn:hover {
 
 .kv {
   display: grid;
-  grid-template-columns: 10rem 1fr;
+  grid-template-columns: 10rem minmax(0, 1fr);
   gap: 0.35rem 0.85rem;
 }
 
@@ -437,6 +437,7 @@ label.file-btn:hover {
 
 .kv dd {
   margin: 0;
+  min-width: 0;
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -454,6 +455,21 @@ label.file-btn:hover {
 .ext-list li {
   padding: 0.45rem 0;
   border-top: 1px solid rgba(0, 240, 255, 0.15);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.ext-list .mono,
+.panel-body,
+.result {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.ext-list .mono {
+  word-break: break-all;
 }
 
 .mono {
