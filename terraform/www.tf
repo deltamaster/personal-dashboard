@@ -4,6 +4,12 @@ resource "alicloud_oss_bucket" "www" {
   count  = var.create_www_site ? 1 : 0
   bucket = var.oss_www_bucket
   tags   = local.tags
+
+  lifecycle {
+    ignore_changes = [
+      website,
+    ]
+  }
 }
 
 resource "alicloud_oss_bucket_public_access_block" "www" {

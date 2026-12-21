@@ -10,3 +10,19 @@ moved {
   from = alicloud_ots_table.www_songs[0]
   to   = alicloud_ots_table.tables["www_songs"]
 }
+
+# Drop provision-config resources from state without calling Delete.
+# target 0 does not persist remotely; a destroy would fail with ResourceNotfound.
+removed {
+  from = alicloud_fcv3_provision_config.api
+  lifecycle {
+    destroy = false
+  }
+}
+
+removed {
+  from = alicloud_fcv3_provision_config.www_songs
+  lifecycle {
+    destroy = false
+  }
+}

@@ -147,6 +147,53 @@ import_if_missing() {
   fi
 }
 
+drop_state_if_present() {
+  local addr="$1"
+  if terraform state show "$addr" >/dev/null 2>&1; then
+    echo "Dropping unmanaged state: $addr"
+    terraform state rm "$addr"
+  fi
+}
+
+www_site_enabled() {
+  if [ "${TF_STACK:-}" = "qa" ]; then
+    return 1
+  fi
+  if [ -n "${TFVARS_FILE:-}" ] && [ -f "$TFVARS_FILE" ] && grep -Eq 'create_www_site[[:space:]]*=[[:space:]]*true' "$TFVARS_FILE"; then
+    return 0
+  fi
+  return 1
+}
+
+# FC default is already 0 provisioned instances. A stored config is only needed
+# when min instances > 0. Delete leftovers so apply stays pay-per-use.
+ensure_no_provisioned_instances() {
+  local function_name="$1"
+  if [ -z "$function_name" ]; then
+    return 0
+  fi
+  if ! configure_aliyun_cli; then
+    echo "aliyun CLI unavailable — skipping provision cleanup for $function_name"
+    return 0
+  fi
+
+  local listed
+  listed=$(fc_api GET "/2023-03-30/provision-configs" 2>/dev/null || true)
+  if ! echo "$listed" | jq -e --arg fn "$function_name" '
+    (.provisionConfigs // [])
+    | if type == "array" then . else [] end
+    | map(select((.functionArn // "") | test("/functions/" + $fn + "(/|$)")))
+    | length > 0
+  ' >/dev/null 2>&1; then
+    echo "No stored provision config for $function_name"
+    return 0
+  fi
+
+  echo "Deleting stored provision config for $function_name (keep min instances 0)"
+  fc_api DELETE "/2023-03-30/functions/${function_name}/provision-config" --qualifier LATEST >/dev/null 2>&1 || true
+  fc_api DELETE "/2023-03-30/functions/${function_name}/provision-config" >/dev/null 2>&1 || true
+}
+
 cdn_domain_configs_json() {
   local domain="$1"
   local function_name="$2"
@@ -378,17 +425,21 @@ else
     prune_state_prefix "alicloud_fcv3_"
   else
     import_if_missing alicloud_fcv3_trigger.http "${FC_FUNCTION}:${FC_HTTP_TRIGGER}"
-    import_if_missing alicloud_fcv3_provision_config.api "$FC_FUNCTION"
-    import_if_missing alicloud_fcv3_provision_config.api "${FC_FUNCTION}:LATEST"
+    drop_state_if_present alicloud_fcv3_provision_config.api
     reconcile_fc_custom_domain_state
   fi
 fi
 
-if configure_aliyun_cli && fc_api GET "/2023-03-30/functions/www-songs" >/dev/null 2>&1; then
+drop_state_if_present alicloud_fcv3_provision_config.api
+ensure_no_provisioned_instances "$FC_FUNCTION"
+
+if www_site_enabled && configure_aliyun_cli && fc_api GET "/2023-03-30/functions/www-songs" >/dev/null 2>&1; then
   import_if_missing 'alicloud_fcv3_function.www_songs[0]' "www-songs"
   import_if_missing 'alicloud_fcv3_trigger.www_songs[0]' "www-songs:http"
-  import_if_missing 'alicloud_fcv3_provision_config.www_songs[0]' "www-songs"
-  import_if_missing 'alicloud_fcv3_provision_config.www_songs[0]' "www-songs:LATEST"
+  drop_state_if_present 'alicloud_fcv3_provision_config.www_songs[0]'
+  ensure_no_provisioned_instances "www-songs"
+else
+  drop_state_if_present 'alicloud_fcv3_provision_config.www_songs[0]'
 fi
 
 OSS_WEB_BUCKET="${OSS_WEB_BUCKET:-huhansen-web}"
@@ -401,8 +452,8 @@ import_if_missing alicloud_oss_bucket_acl.web "$OSS_WEB_BUCKET"
 import_if_missing alicloud_oss_bucket_acl.vault "$OSS_VAULT_BUCKET"
 import_if_missing alicloud_oss_bucket_website.web "$OSS_WEB_BUCKET"
 import_if_missing alicloud_oss_bucket_cors.vault "$OSS_VAULT_BUCKET"
-import_if_missing alicloud_oss_bucket_object.fc_code "${OSS_VAULT_BUCKET}:fc/${FC_FUNCTION}.zip"
-import_if_missing 'alicloud_oss_bucket_object.www_songs_code[0]' "${OSS_VAULT_BUCKET}:fc/www-songs.zip"
+# alicloud_oss_bucket_object does not support import; apply recreates/overwrites
+# the bootstrap zip and ignore_changes keeps later deploys from drifting.
 
 if [ -n "${CDN_DOMAIN:-}" ]; then
   if terraform state show 'alicloud_cdn_domain_new.main[0]' >/dev/null 2>&1; then
@@ -422,20 +473,24 @@ if [ -n "${CDN_DOMAIN:-}" ]; then
     bash scripts/cdn-sync-api-origin.sh
   fi
 
-  import_cdn_tls_config "$CDN_DOMAIN" 'alicloud_cdn_domain_config.tls_policy[0]'
+  if [ "${TF_STACK:-}" != "qa" ]; then
+    import_cdn_tls_config "$CDN_DOMAIN" 'alicloud_cdn_domain_config.tls_policy[0]'
+  fi
   import_dashboard_cdn_configs "$CDN_DOMAIN"
 fi
 
-OSS_WWW_BUCKET="${OSS_WWW_BUCKET:-huhansen-www}"
-WWW_CDN_DOMAIN="${WWW_CDN_DOMAIN:-www.huhansen.cn}"
+if www_site_enabled; then
+  OSS_WWW_BUCKET="${OSS_WWW_BUCKET:-huhansen-www}"
+  WWW_CDN_DOMAIN="${WWW_CDN_DOMAIN:-www.huhansen.cn}"
 
-import_if_missing 'alicloud_oss_bucket.www[0]' "$OSS_WWW_BUCKET"
-import_if_missing 'alicloud_oss_bucket_public_access_block.www[0]' "$OSS_WWW_BUCKET"
-import_if_missing 'alicloud_oss_bucket_acl.www[0]' "$OSS_WWW_BUCKET"
-import_if_missing 'alicloud_oss_bucket_website.www[0]' "$OSS_WWW_BUCKET"
+  import_if_missing 'alicloud_oss_bucket.www[0]' "$OSS_WWW_BUCKET"
+  import_if_missing 'alicloud_oss_bucket_public_access_block.www[0]' "$OSS_WWW_BUCKET"
+  import_if_missing 'alicloud_oss_bucket_acl.www[0]' "$OSS_WWW_BUCKET"
+  import_if_missing 'alicloud_oss_bucket_website.www[0]' "$OSS_WWW_BUCKET"
 
-if [ -n "${WWW_CDN_DOMAIN:-}" ]; then
-  import_if_missing 'alicloud_cdn_domain_new.www[0]' "$WWW_CDN_DOMAIN"
-  import_cdn_tls_config "$WWW_CDN_DOMAIN" 'alicloud_cdn_domain_config.www_tls_policy[0]'
-  import_www_cdn_configs "$WWW_CDN_DOMAIN"
+  if [ -n "${WWW_CDN_DOMAIN:-}" ]; then
+    import_if_missing 'alicloud_cdn_domain_new.www[0]' "$WWW_CDN_DOMAIN"
+    import_cdn_tls_config "$WWW_CDN_DOMAIN" 'alicloud_cdn_domain_config.www_tls_policy[0]'
+    import_www_cdn_configs "$WWW_CDN_DOMAIN"
+  fi
 fi

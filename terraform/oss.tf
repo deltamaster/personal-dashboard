@@ -1,6 +1,14 @@
 resource "alicloud_oss_bucket" "web" {
   bucket = var.oss_web_bucket
   tags   = local.tags
+
+  # Website is managed by alicloud_oss_bucket_website. Without ignore_changes,
+  # a bucket update plans to clear the nested website block and can wipe live config.
+  lifecycle {
+    ignore_changes = [
+      website,
+    ]
+  }
 }
 
 resource "alicloud_oss_bucket_public_access_block" "web" {
@@ -33,6 +41,14 @@ resource "alicloud_oss_bucket_website" "web" {
 resource "alicloud_oss_bucket" "vault" {
   bucket = var.oss_vault_bucket
   tags   = local.tags
+
+  # CORS is managed by alicloud_oss_bucket_cors. Without ignore_changes,
+  # a bucket update plans to clear cors_rule and can wipe live config.
+  lifecycle {
+    ignore_changes = [
+      cors_rule,
+    ]
+  }
 }
 
 resource "alicloud_oss_bucket_acl" "vault" {

@@ -11,7 +11,7 @@ Does **not** create RAM users/roles. Uses your existing RAM user + AssumeRole.
 | Stack | Region | GitHub environment | State cache key | Auto on push |
 |---|---|---|---|---|
 | **Shanghai (prod)** | `cn-shanghai` | `personal-dashboard` | `terraform-state-cn-shanghai` | yes (`main`) |
-| **QA** | `ap-southeast-1` | `personal-dashboard` | `terraform-state-qa-hosted` | yes (non-`main`) |
+| **QA** | `ap-southeast-1` | `personal-dashboard` | `terraform-state-qa-hosted` (latest apply, any branch) | yes (non-`main`) |
 
 Both stacks use the **same** GitHub environment secrets. `auth_url` / `domain` come from per-stack tfvars (`pd.huhansen.cn` / `pd-qa.huhansen.com`).
 
@@ -31,7 +31,7 @@ QA is a **hosted dashboard clone of prod** on the same Terraform root (not a sep
 | FC v3 | `api-qa` + HTTP trigger + custom domain `api.pd-qa.huhansen.com` |
 | CDN | `pd-qa.huhansen.com` → `/*` web bucket, `/api/*` → FC |
 
-State key: **`terraform-state-qa-hosted`** (distinct from the retired data-only root). **Push to any non-`main` branch** that touches `terraform/**` runs **Terraform → apply** on QA automatically (same as Deploy API/Web). Manual override: **Actions → Terraform → stack `qa`**. The apply job runs `terraform/scripts/import-existing.sh` first (`FC_FUNCTION=api-qa`, `CDN_DOMAIN=pd-qa.huhansen.com`) so the OTS instance / buckets / CDN domain already created earlier are **adopted**, then reconfigured (CDN origin → web bucket + `/api/*` rules).
+State key: **`terraform-state-qa-hosted`** (distinct from the retired data-only root). QA apply restores the latest saved state from any branch, then saves state even if apply fails, so a cache miss is not the common path. **Push to any non-`main` branch** that touches `terraform/**` runs **Terraform → apply** on QA automatically (same as Deploy API/Web). Manual override: **Actions → Terraform → stack `qa`**. The apply job runs `terraform/scripts/import-existing.sh` first (`FC_FUNCTION=api-qa`, `CDN_DOMAIN=pd-qa.huhansen.com`) so the OTS instance / buckets / CDN domain already created earlier are **adopted**, then reconfigured (CDN origin → web bucket + `/api/*` rules).
 
 > ⚠️ Review the **plan** before apply — confirm it shows adopt/update, not destroy of `pd-dash-qa` (QA data).
 
@@ -185,7 +185,7 @@ Previously removed indexes: `idx_holdings`, `idx_visits`, `idx_flights`, `idx_tr
 |---|---|
 | OTS | `pd-dash-qa` (8 tables, including `www_songs`, no search indexes) |
 | OSS | `pd-web-qa`, `pd-vault-qa` |
-| FC v3 | `api-qa` (provision target 0) |
+| FC v3 | `api-qa` (no provisioned instances) |
 | CDN | `pd-qa.huhansen.com` |
 
 ### Shanghai prod (`env/cn-shanghai.tfvars`)
@@ -195,7 +195,7 @@ Previously removed indexes: `idx_holdings`, `idx_visits`, `idx_flights`, `idx_tr
 | OTS | `pd-dashboard` (8 tables, including `www_songs`, no search indexes) |
 | OSS | `huhansen-web` (public static + photos + posters), `personal-dashboard-vault` (private FC zips) |
 | OSS (public site) | `huhansen-www` → CDN `www.huhansen.cn` |
-| FC v3 | `api`, `www-songs` (`/api/songs` on `www.huhansen.cn`, provision target 0) |
+| FC v3 | `api`, `www-songs` (`/api/songs` on `www.huhansen.cn`, no provisioned instances) |
 | Songs | `www_songs` on the dashboard instance; public read is FC `www-songs` |
 
 ## Local Terraform (optional)
