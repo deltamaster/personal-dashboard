@@ -88,7 +88,10 @@
   function getInitialLang() {
     const params = new URLSearchParams(window.location.search);
     const fromUrl = params.get("lang");
-    if (fromUrl === "en" || fromUrl === "zh") return fromUrl;
+    if (fromUrl === "en" || fromUrl === "zh") {
+      localStorage.setItem("site-lang", fromUrl);
+      return fromUrl;
+    }
     const stored = localStorage.getItem("site-lang");
     if (stored === "en" || stored === "zh") return stored;
     return "zh";

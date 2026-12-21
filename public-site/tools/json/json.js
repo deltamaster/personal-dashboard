@@ -8,6 +8,8 @@
   const okEl = document.getElementById("result-ok");
   const bodyEl = document.getElementById("result-body");
   const copyBtn = document.getElementById("copy-btn");
+  let lastAction = "";
+  let lastError = null;
 
   function t() {
     return window.ToolsPage.t().json;
@@ -29,10 +31,13 @@
     const copy = t();
     if (error?.code === "EMPTY") errorEl.textContent = copy.errorEmpty;
     else if (error?.code === "INVALID_FILTER" || error?.code === "EMPTY_FILTER") errorEl.textContent = copy.errorFilter;
-    else errorEl.textContent = error?.message ? `${copy.errorInvalid} ${error.message}` : copy.errorInvalid;
+    else errorEl.textContent = copy.errorInvalid;
+    lastError = error;
   }
 
   function run(action) {
+    lastAction = action;
+    lastError = null;
     try {
       if (action === "format") showOutput(window.JsonToolLogic.formatJson(input.value));
       else if (action === "minify") showOutput(window.JsonToolLogic.minifyJson(input.value));
@@ -64,6 +69,8 @@
   document.getElementById("clear-btn").addEventListener("click", () => {
     input.value = "";
     output.value = "";
+    lastAction = "";
+    lastError = null;
     emptyEl.hidden = false;
     errorEl.hidden = true;
     okEl.hidden = true;
@@ -79,5 +86,10 @@
     } catch {
       copyBtn.textContent = t().copyFailed;
     }
+  });
+  document.addEventListener("tools:lang", () => {
+    copyBtn.textContent = t().copy;
+    if (lastError) showError(lastError);
+    else if (lastAction) run(lastAction);
   });
 })();

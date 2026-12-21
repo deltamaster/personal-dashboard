@@ -293,9 +293,9 @@
   }
 
   function getIndex(value, index) {
-    if (Array.isArray(value) && typeof index === "number") return value[index];
-    if (value && typeof value === "object") return value[index];
-    return undefined;
+    if (Array.isArray(value) && typeof index === "number") return index in value ? value[index] : null;
+    if (value && typeof value === "object") return index in value ? value[index] : null;
+    return null;
   }
 
   function evalNode(node, inputs) {
@@ -317,7 +317,7 @@
     if (node.type === "literal") return [node.value];
     if (node.type === "field") {
       return evalNode(node.base, [input]).map((value) =>
-        value && typeof value === "object" ? value[node.name] : undefined
+        value && typeof value === "object" && node.name in value ? value[node.name] : null
       );
     }
     if (node.type === "index") {
@@ -451,8 +451,9 @@
   }
 
   function formatJqResult(values) {
-    if (values.length === 1) return JSON.stringify(values[0], null, 2);
-    return values.map((value) => JSON.stringify(value, null, 2)).join("\n");
+    const normalized = values.map((value) => (value === undefined ? null : value));
+    if (normalized.length === 1) return JSON.stringify(normalized[0], null, 2);
+    return normalized.map((value) => JSON.stringify(value, null, 2)).join("\n");
   }
 
   return {

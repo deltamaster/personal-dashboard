@@ -14,6 +14,7 @@ test("runs common jq filters", () => {
   assert.deepEqual(runJq(src, ".users | map(.name)"), [["Ada", "Bob"]]);
   assert.deepEqual(runJq(src, ".users | map(select(.id == 2))"), [[{ id: 2, name: "Bob" }]]);
   assert.deepEqual(runJq("[3,1,2]", "sort | unique"), [[1, 2, 3]]);
+  assert.deepEqual(runJq('{"users":[]}', ".nope"), [null]);
 });
 
 test("rejects invalid JSON", () => {

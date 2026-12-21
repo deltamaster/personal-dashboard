@@ -60,6 +60,7 @@
   function applyI18n(lang) {
     const t = window.TOOLS_I18N?.[lang];
     if (!t) return;
+    currentLang = lang;
     document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
     const meta = pageMeta(t);
     document.title = meta.title;
@@ -87,10 +88,15 @@
     document.dispatchEvent(new CustomEvent("tools:lang", { detail: { lang, t } }));
   }
 
+  let currentLang = "zh";
+
   function getInitialLang() {
     const params = new URLSearchParams(window.location.search);
     const fromUrl = params.get("lang");
-    if (fromUrl === "en" || fromUrl === "zh") return fromUrl;
+    if (fromUrl === "en" || fromUrl === "zh") {
+      localStorage.setItem("site-lang", fromUrl);
+      return fromUrl;
+    }
     const stored = localStorage.getItem("site-lang");
     if (stored === "en" || stored === "zh") return stored;
     return "zh";
@@ -99,17 +105,19 @@
   function setLang(lang) {
     if (lang !== "zh" && lang !== "en") return;
     localStorage.setItem("site-lang", lang);
-    applyI18n(lang);
     const url = new URL(window.location.href);
     if (lang === "zh") url.searchParams.delete("lang");
     else url.searchParams.set("lang", lang);
     history.replaceState(null, "", url);
+    applyI18n(lang);
   }
 
   window.ToolsPage = {
-    getLang: getInitialLang,
+    getLang() {
+      return currentLang;
+    },
     t() {
-      return window.TOOLS_I18N?.[getInitialLang()] || window.TOOLS_I18N.zh;
+      return window.TOOLS_I18N?.[currentLang] || window.TOOLS_I18N.zh;
     },
   };
 
