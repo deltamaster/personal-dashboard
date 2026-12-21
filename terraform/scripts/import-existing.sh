@@ -194,15 +194,20 @@ ensure_no_provisioned_instances() {
 cdn_domain_configs_json() {
   local domain="$1"
   local function_name="$2"
-  aliyun cdn DescribeCdnDomainConfigs \
+  local raw=""
+  raw=$(aliyun cdn DescribeCdnDomainConfigs \
     --DomainName "$domain" \
     --FunctionNames "$function_name" \
     --profile import-base \
-    --region "${ALICLOUD_REGION:-cn-shanghai}" 2>/dev/null \
-    | jq -c '
-      .DomainConfigs.DomainConfig // []
-      | if type == "array" then . else [.] end
-    '
+    --region "${ALICLOUD_REGION:-cn-shanghai}" 2>/dev/null || true)
+  if [ -z "$raw" ]; then
+    echo "[]"
+    return 0
+  fi
+  echo "$raw" | jq -c '
+    .DomainConfigs.DomainConfig // []
+    | if type == "array" then . else [.] end
+  ' 2>/dev/null || echo "[]"
 }
 
 cdn_config_arg() {
@@ -499,9 +504,13 @@ if www_site_enabled; then
 
   if [ -n "${WWW_CDN_DOMAIN:-}" ]; then
     import_if_missing 'alicloud_cdn_domain_new.www[0]' "$WWW_CDN_DOMAIN"
-    if [ "${TF_STACK:-}" != "qa" ]; then
-      import_cdn_tls_config "$WWW_CDN_DOMAIN" 'alicloud_cdn_domain_config.www_tls_policy[0]'
+    if terraform state show 'alicloud_cdn_domain_new.www[0]' >/dev/null 2>&1; then
+      if [ "${TF_STACK:-}" != "qa" ]; then
+        import_cdn_tls_config "$WWW_CDN_DOMAIN" 'alicloud_cdn_domain_config.www_tls_policy[0]'
+      fi
+      import_www_cdn_configs "$WWW_CDN_DOMAIN"
+    else
+      echo "WWW CDN domain ${WWW_CDN_DOMAIN} not in state — Terraform will create it"
     fi
-    import_www_cdn_configs "$WWW_CDN_DOMAIN"
   fi
 fi
