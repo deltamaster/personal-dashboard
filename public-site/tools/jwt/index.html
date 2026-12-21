@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JWT 解码 | 工具箱</title>
+    <meta
+      name="description"
+      content="在浏览器本地解码 JWT 的 Header 与 Payload，查看过期时间和常见声明。不校验签名。"
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://www.huhansen.cn/tools/jwt/" />
+    <meta name="theme-color" content="#050508" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/tools/tools.css?v=5" />
+  </head>
+  <body data-page="jwt">
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="grid-floor" aria-hidden="true"></div>
+    <header class="site-header">
+      <div class="status-bar">
+        <span class="status-dot"></span>
+        <span>SYS.ONLINE</span>
+        <span>|</span>
+        <span id="clock">--:--:--</span>
+        <span>|</span>
+        <div class="lang-switch" role="group" data-i18n-attr="aria-label:nav.lang">
+          <button type="button" class="lang-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
+          /
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+      <nav class="tools-nav">
+        <a href="/" data-i18n="nav.home">首页</a>
+        <a href="/tools/" data-i18n="nav.tools">工具箱</a>
+      </nav>
+    </header>
+    <main>
+      <div class="hero-block">
+        <p class="kicker" data-i18n="jwt.kicker">// TOKEN</p>
+        <h1 data-i18n="jwt.title">JWT DECODE</h1>
+        <p class="lead" data-i18n="jwt.lead">粘贴 JWT 或带 Bearer 前缀的令牌。只解码，不校验签名。</p>
+      </div>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2 data-i18n="jwt.paste">粘贴 JWT</h2>
+        </div>
+        <div class="panel-body">
+          <textarea id="jwt-input" spellcheck="false" data-i18n-attr="placeholder:jwt.placeholder"></textarea>
+          <div class="actions">
+            <button type="button" id="decode-btn" data-i18n="jwt.decode">解码</button>
+            <button type="button" id="sample-btn" data-i18n="jwt.sample">填入示例</button>
+            <button type="button" id="clear-btn" data-i18n="jwt.clear">清空</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel result">
+        <div class="panel-header">
+          <h2>RESULT</h2>
+        </div>
+        <div class="panel-body">
+          <p id="result-empty" class="empty" data-i18n="jwt.empty">解码结果会显示在这里。</p>
+          <p id="result-error" class="status-pill is-error" hidden></p>
+          <div id="result-body" hidden>
+            <p id="jwt-status" class="status-pill"></p>
+            <p class="hint" data-i18n="jwt.unsigned">签名未校验。请勿把解码结果当作已验证身份。</p>
+            <dl class="kv" id="jwt-meta"></dl>
+            <h3 data-i18n="jwt.header">Header</h3>
+            <pre id="jwt-header" class="output-block mono"></pre>
+            <div class="actions">
+              <button type="button" id="copy-header" data-i18n="jwt.copy">复制</button>
+            </div>
+            <h3 data-i18n="jwt.payload">Payload</h3>
+            <pre id="jwt-payload" class="output-block mono"></pre>
+            <div class="actions">
+              <button type="button" id="copy-payload" data-i18n="jwt.copy">复制</button>
+            </div>
+            <h3 data-i18n="jwt.signature">Signature</h3>
+            <pre id="jwt-signature" class="output-block mono"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>© <span id="year"></span> Hansen Hu</p>
+      <p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" data-i18n="footer.icp">
+          沪ICP备2026030261号-1
+        </a>
+      </p>
+    </footer>
+    <script src="/tools/i18n.js"></script>
+    <script src="/tools/tools.js"></script>
+    <script src="/tools/jwt/jwt-logic.js"></script>
+    <script src="/tools/jwt/jwt.js"></script>
+  </body>
+</html>

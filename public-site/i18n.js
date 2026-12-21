@@ -127,6 +127,14 @@ window.SITE_I18N = {
       x509Desc: "PEM / DER · 本地解析",
       imageTitle: "图片裁切压缩",
       imageDesc: "裁切 · 缩放 · 导出",
+      jwtTitle: "JWT 解码",
+      jwtDesc: "Header · Payload · 本地解码",
+      base64Title: "Base64 编解码",
+      base64Desc: "文本 · 文件 · Base64URL",
+      hashTitle: "哈希计算",
+      hashDesc: "MD5 · SHA-1 · SHA-256",
+      urlTitle: "URL 编解码",
+      urlDesc: "百分号编码 · 表单空格",
     },
     contact: {
       wechat: {
@@ -270,6 +278,14 @@ window.SITE_I18N = {
       x509Desc: "PEM / DER · Local parse",
       imageTitle: "Image crop & compress",
       imageDesc: "Crop · Resize · Export",
+      jwtTitle: "JWT decoder",
+      jwtDesc: "Header · Payload · Local decode",
+      base64Title: "Base64 encode / decode",
+      base64Desc: "Text · Files · Base64URL",
+      hashTitle: "Hash calculator",
+      hashDesc: "MD5 · SHA-1 · SHA-256",
+      urlTitle: "URL encode / decode",
+      urlDesc: "Percent-encoding · Form spaces",
     },
     contact: {
       wechat: {

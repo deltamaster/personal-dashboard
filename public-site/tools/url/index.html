@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>URL 编解码 | 工具箱</title>
+    <meta
+      name="description"
+      content="在浏览器本地进行 URL 百分号编码与解码，支持组件、完整 URI 和表单编码。"
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://www.huhansen.cn/tools/url/" />
+    <meta name="theme-color" content="#050508" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/tools/tools.css?v=5" />
+  </head>
+  <body data-page="url">
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="grid-floor" aria-hidden="true"></div>
+    <header class="site-header">
+      <div class="status-bar">
+        <span class="status-dot"></span>
+        <span>SYS.ONLINE</span>
+        <span>|</span>
+        <span id="clock">--:--:--</span>
+        <span>|</span>
+        <div class="lang-switch" role="group" data-i18n-attr="aria-label:nav.lang">
+          <button type="button" class="lang-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
+          /
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+      <nav class="tools-nav">
+        <a href="/" data-i18n="nav.home">首页</a>
+        <a href="/tools/" data-i18n="nav.tools">工具箱</a>
+      </nav>
+    </header>
+    <main>
+      <div class="hero-block">
+        <p class="kicker" data-i18n="url.kicker">// PERCENT</p>
+        <h1 data-i18n="url.title">URL ENCODE</h1>
+        <p class="lead" data-i18n="url.lead">编码查询参数、完整链接，或按表单规则把空格写成 +。</p>
+      </div>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2 data-i18n="url.input">输入</h2>
+        </div>
+        <div class="panel-body">
+          <textarea id="url-input" spellcheck="false" data-i18n-attr="placeholder:url.placeholder"></textarea>
+          <div class="controls">
+            <div class="field">
+              <label for="url-mode" data-i18n="url.mode">编码方式</label>
+              <select id="url-mode">
+                <option value="component" data-i18n="url.modeComponent">组件 encodeURIComponent</option>
+                <option value="uri" data-i18n="url.modeUri">完整 URI encodeURI</option>
+                <option value="form" data-i18n="url.modeForm">表单空格为 +</option>
+              </select>
+            </div>
+          </div>
+          <div class="check-row">
+            <input id="plus-space" type="checkbox" checked />
+            <label for="plus-space" data-i18n="url.plusSpace">解码时把 + 当作空格</label>
+          </div>
+          <div class="actions">
+            <button type="button" id="encode-btn" data-i18n="url.encode">编码</button>
+            <button type="button" id="decode-btn" data-i18n="url.decode">解码</button>
+            <button type="button" id="clear-btn" data-i18n="url.clear">清空</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel result">
+        <div class="panel-header">
+          <h2>RESULT</h2>
+        </div>
+        <div class="panel-body">
+          <p id="result-empty" class="empty" data-i18n="url.empty">结果会显示在这里。</p>
+          <p id="result-error" class="status-pill is-error" hidden></p>
+          <div id="result-body" hidden>
+            <textarea id="url-output" class="output" readonly spellcheck="false"></textarea>
+            <div class="actions">
+              <button type="button" id="copy-btn" data-i18n="url.copy">复制</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>© <span id="year"></span> Hansen Hu</p>
+      <p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" data-i18n="footer.icp">
+          沪ICP备2026030261号-1
+        </a>
+      </p>
+    </footer>
+    <script src="/tools/i18n.js"></script>
+    <script src="/tools/tools.js"></script>
+    <script src="/tools/url/url-logic.js"></script>
+    <script src="/tools/url/url.js"></script>
+  </body>
+</html>

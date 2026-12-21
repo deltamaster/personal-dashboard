@@ -6,7 +6,7 @@
     <title>工具箱 | Hansen Hu</title>
     <meta
       name="description"
-      content="完全在浏览器本地运行的实用工具：X.509 证书解析、图片裁切压缩。文件不会上传。"
+      content="完全在浏览器本地运行的实用工具：X.509 证书解析、图片裁切压缩、JWT 解码、Base64、哈希和 URL 编解码。文件不会上传。"
     />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.huhansen.cn/tools/" />
@@ -18,7 +18,7 @@
       href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/tools/tools.css?v=4" />
+    <link rel="stylesheet" href="/tools/tools.css?v=5" />
   </head>
   <body data-page="hub">
     <div class="scanlines" aria-hidden="true"></div>
@@ -46,7 +46,7 @@
         <p class="kicker" data-i18n="hub.kicker">// LOCAL TOOLKIT</p>
         <h1 data-i18n="hub.title">TOOLS</h1>
         <p class="lead" data-i18n="hub.lead">
-          全部在浏览器本地完成，证书和图片都不会离开这台设备。后续会继续加入更多工具。
+          全部在浏览器本地完成，输入内容不会离开这台设备。后续会继续加入更多工具。
         </p>
         <p class="privacy" data-i18n="hub.privacy">本地处理 · 无上传 · 开放访问</p>
       </div>
@@ -59,6 +59,26 @@
         <a class="tool-card" href="/tools/image/">
           <h2 data-i18n="hub.imageTitle">图片裁切压缩</h2>
           <p data-i18n="hub.imageDesc">裁切画面、限制边长，并按质量导出 JPEG / WebP / PNG。</p>
+          <span class="tool-open" data-i18n="hub.open">打开工具</span>
+        </a>
+        <a class="tool-card" href="/tools/jwt/">
+          <h2 data-i18n="hub.jwtTitle">JWT 解码</h2>
+          <p data-i18n="hub.jwtDesc">解码 Header 与 Payload，查看算法、签发时间和过期状态。不校验签名。</p>
+          <span class="tool-open" data-i18n="hub.open">打开工具</span>
+        </a>
+        <a class="tool-card" href="/tools/base64/">
+          <h2 data-i18n="hub.base64Title">Base64 编解码</h2>
+          <p data-i18n="hub.base64Desc">文本或文件的 Base64 / Base64URL 编码与解码。</p>
+          <span class="tool-open" data-i18n="hub.open">打开工具</span>
+        </a>
+        <a class="tool-card" href="/tools/hash/">
+          <h2 data-i18n="hub.hashTitle">哈希计算</h2>
+          <p data-i18n="hub.hashDesc">对文本或文件计算 MD5、SHA-1、SHA-256、SHA-384、SHA-512。</p>
+          <span class="tool-open" data-i18n="hub.open">打开工具</span>
+        </a>
+        <a class="tool-card" href="/tools/url/">
+          <h2 data-i18n="hub.urlTitle">URL 编解码</h2>
+          <p data-i18n="hub.urlDesc">百分号编码查询参数、完整 URI，或按表单规则处理空格。</p>
           <span class="tool-open" data-i18n="hub.open">打开工具</span>
         </a>
       </div>
