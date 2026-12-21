@@ -10,6 +10,7 @@ Personal dashboard for portfolio tracking, travel logs, a movie watchlist, and t
 - **Travel** — Visits, flights, trains, China map, CDN-served photo gallery
 - **Movies** — Douban-linked log with ratings and director stats
 - **Songs** — Signed-in editor for the public playlist at [www.huhansen.cn/songs](https://www.huhansen.cn/songs)
+- **Public tools** — Browser-only utilities at [www.huhansen.cn/tools](https://www.huhansen.cn/tools) (X.509 parser, image crop/compress)
 
 The public personal site lives at [www.huhansen.cn](https://www.huhansen.cn).
 

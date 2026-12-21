@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>X.509 证书解析 | 工具箱</title>
+    <meta
+      name="description"
+      content="在浏览器本地解析 PEM / DER X.509 证书，查看主题、有效期、SAN 与指纹。"
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://www.huhansen.cn/tools/x509/" />
+    <meta name="theme-color" content="#050508" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/tools/tools.css" />
+  </head>
+  <body data-page="x509">
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="grid-floor" aria-hidden="true"></div>
+    <header class="site-header">
+      <div class="status-bar">
+        <span class="status-dot"></span>
+        <span>SYS.ONLINE</span>
+        <span>|</span>
+        <span id="clock">--:--:--</span>
+        <span>|</span>
+        <div class="lang-switch" role="group" data-i18n-attr="aria-label:nav.lang">
+          <button type="button" class="lang-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
+          /
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+      <nav class="tools-nav">
+        <a href="/" data-i18n="nav.home">首页</a>
+        <a href="/tools/" data-i18n="nav.tools">工具箱</a>
+      </nav>
+    </header>
+    <main>
+      <div class="hero-block">
+        <p class="kicker" data-i18n="x509.kicker">// CERTIFICATE</p>
+        <h1 data-i18n="x509.title">X.509 PARSE</h1>
+        <p class="lead" data-i18n="x509.lead">支持 PEM、DER，以及证书链。解析过程只发生在当前页面。</p>
+      </div>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2 data-i18n="x509.paste">粘贴 PEM / Base64</h2>
+        </div>
+        <div class="panel-body">
+          <textarea id="pem-input" spellcheck="false" data-i18n-attr="placeholder:x509.placeholder"></textarea>
+          <div class="actions">
+            <button type="button" id="parse-btn" data-i18n="x509.parse">解析</button>
+            <button type="button" id="sample-btn" data-i18n="x509.sample">填入示例</button>
+            <label class="file-btn">
+              <span data-i18n="x509.file">打开文件</span>
+              <input id="cert-file" class="file-input" type="file" accept=".pem,.crt,.cer,.der,.txt,application/x-x509-ca-cert,application/pkix-cert" />
+            </label>
+          </div>
+          <div id="dropzone" class="dropzone" data-i18n="x509.drop">或将 .pem / .crt / .cer / .der 拖到此处</div>
+        </div>
+      </section>
+
+      <section class="panel result">
+        <div class="panel-header">
+          <h2>RESULT</h2>
+        </div>
+        <div class="panel-body">
+          <p id="result-empty" class="empty" data-i18n="x509.empty">解析结果会显示在这里。</p>
+          <p id="result-error" class="status-pill is-error" hidden></p>
+          <div id="result-body" hidden>
+            <div id="cert-tabs" class="cert-tabs"></div>
+            <div id="cert-detail"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>© <span id="year"></span> Hansen Hu</p>
+      <p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" data-i18n="footer.icp">
+          沪ICP备2026030261号-1
+        </a>
+      </p>
+    </footer>
+    <script src="/tools/i18n.js"></script>
+    <script src="/tools/tools.js"></script>
+    <script src="/tools/x509/x509-parse.js"></script>
+    <script src="/tools/x509/x509.js"></script>
+  </body>
+</html>

@@ -28,6 +28,7 @@ Personal dashboard for one user (`huhansen318@hotmail.com`):
 | **Travel** | Visits, flights, trains, CDN-served photo gallery |
 | **Movies** | Douban-linked watch log, ratings, director stats |
 | **Songs** | Public playlist (`www.huhansen.cn/songs`), edited on the dashboard |
+| **Public tools** | Browser-only utilities at `www.huhansen.cn/tools` (X.509 parser, image crop/compress) |
 
 The public personal site (`www.huhansen.cn`) is a separate static origin in `public-site/`. Modules use live OTS data in production. One-off SQLite import scripts remain under `scripts/` (see [TECHNICAL_SPEC.md § Migration](./TECHNICAL_SPEC.md#migration)).
 
