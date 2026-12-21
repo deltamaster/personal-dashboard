@@ -18,7 +18,7 @@
       href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/tools/tools.css" />
+    <link rel="stylesheet" href="/tools/tools.css?v=2" />
   </head>
   <body data-page="image">
     <div class="scanlines" aria-hidden="true"></div>
@@ -54,10 +54,8 @@
         </div>
         <div class="panel-body">
           <div class="actions">
-            <label class="file-btn">
-              <span data-i18n="image.file">选择图片</span>
-              <input id="image-file" class="file-input" type="file" accept="image/*" />
-            </label>
+            <button type="button" id="image-open" data-i18n="image.file">选择图片</button>
+            <input id="image-file" class="file-input" type="file" accept="image/*" />
             <button type="button" id="rotate-btn" data-i18n="image.rotate" disabled>旋转 90°</button>
             <button type="button" id="reset-btn" data-i18n="image.reset" disabled>重置裁切</button>
           </div>

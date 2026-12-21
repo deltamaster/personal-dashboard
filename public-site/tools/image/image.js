@@ -245,6 +245,7 @@
     exportBtn.disabled = false;
   }
 
+  document.getElementById("image-open").addEventListener("click", () => fileInput.click());
   fileInput.addEventListener("change", () => {
     if (fileInput.files && fileInput.files[0]) loadFile(fileInput.files[0]);
   });

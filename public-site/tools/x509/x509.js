@@ -194,6 +194,7 @@ Xg==
     input.value = SAMPLE;
     parseCurrent();
   });
+  document.getElementById("cert-open").addEventListener("click", () => fileInput.click());
   fileInput.addEventListener("change", () => {
     if (fileInput.files && fileInput.files[0]) readFile(fileInput.files[0]);
   });
