@@ -134,6 +134,10 @@
     "Asia/Rangoon": "Asia/Yangon",
     "Europe/Kiev": "Europe/Kyiv",
     "Asia/Katmandu": "Asia/Kathmandu",
+    "Africa/Asmera": "Africa/Asmara",
+    "America/Godthab": "America/Nuuk",
+    "Pacific/Ponape": "Pacific/Pohnpei",
+    "Pacific/Truk": "Pacific/Chuuk",
   };
 
   function listTimeZones() {
