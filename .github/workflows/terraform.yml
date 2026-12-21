@@ -84,6 +84,9 @@ jobs:
       OSS_VAULT_BUCKET: personal-dashboard-vault
       CDN_DOMAIN: pd.huhansen.cn
       CDN_ROOT_DOMAIN: huhansen.cn
+      OSS_WWW_BUCKET: huhansen-www
+      WWW_CDN_DOMAIN: www.huhansen.cn
+      WWW_SONGS_FUNCTION: www-songs
       ALICLOUD_ACCESS_KEY: ${{ secrets.ALIBABA_CLOUD_ACCESS_KEY_ID }}
       ALICLOUD_SECRET_KEY: ${{ secrets.ALIBABA_CLOUD_ACCESS_KEY_SECRET }}
       ALICLOUD_ROLE_ARN: ${{ secrets.ALIBABA_CLOUD_ROLE_ARN }}
@@ -228,7 +231,11 @@ jobs:
       OSS_WEB_BUCKET: pd-web-qa
       OSS_VAULT_BUCKET: pd-vault-qa
       CDN_DOMAIN: pd-qa.huhansen.com
+      CDN_ROOT_DOMAIN: huhansen.com
       FC_FUNCTION: api-qa
+      OSS_WWW_BUCKET: huhansen-www-qa
+      WWW_CDN_DOMAIN: www-qa.huhansen.com
+      WWW_SONGS_FUNCTION: www-songs-qa
       ALICLOUD_ACCESS_KEY: ${{ secrets.ALIBABA_CLOUD_ACCESS_KEY_ID }}
       ALICLOUD_SECRET_KEY: ${{ secrets.ALIBABA_CLOUD_ACCESS_KEY_SECRET }}
       ALICLOUD_ROLE_ARN: ${{ secrets.ALIBABA_CLOUD_ROLE_ARN }}

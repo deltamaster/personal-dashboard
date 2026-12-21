@@ -18,18 +18,18 @@ Both stacks use the **same** GitHub environment secrets. `auth_url` / `domain` c
 | Stack | Subdomain | CDN scope |
 |---|---|---|
 | Shanghai prod | `pd.huhansen.cn` | `domestic` (ICP required) |
-| QA | `pd-qa.huhansen.com` | `overseas` (no ICP) |
+| QA | `pd-qa.huhansen.com`, `www-qa.huhansen.com` | `overseas` (no ICP) |
 
 ## QA stack — full hosted clone (`env/qa.tfvars`)
 
-QA is a **hosted dashboard clone of prod** on the same Terraform root (not a separate root): static frontend on OSS + **FC API** + CDN at `pd-qa.huhansen.com`, with **Microsoft auth enforced** (no bypass). It reuses prod FC/CDN logic; names/domain differ. The public `www` site and FC `www-songs` are Shanghai-only (`create_www_site` is unset on QA).
+QA is a **hosted clone of prod** on the same Terraform root (not a separate root): dashboard at `pd-qa.huhansen.com` plus the public site mirror at `www-qa.huhansen.com`. Microsoft auth is **enforced** on the dashboard (no bypass). It reuses prod FC/CDN logic; names/domain differ.
 
 | Resource | QA name |
 |---|---|
 | OTS | `pd-dash-qa` (8 tables including `www_songs`, no search indexes) |
-| OSS | `pd-web-qa` (public static + visit photos), `pd-vault-qa` (private; holds `fc/api-qa.zip`) |
-| FC v3 | `api-qa` + HTTP trigger + custom domain `api.pd-qa.huhansen.com` |
-| CDN | `pd-qa.huhansen.com` → `/*` web bucket, `/api/*` → FC |
+| OSS | `pd-web-qa` (public static + visit photos), `pd-vault-qa` (private; holds `fc/api-qa.zip` and `fc/www-songs-qa.zip`), `huhansen-www-qa` (public site) |
+| FC v3 | `api-qa` + HTTP trigger + custom domain `api.pd-qa.huhansen.com`; `www-songs-qa` for `GET /api/songs` |
+| CDN | `pd-qa.huhansen.com` → `/*` web bucket, `/api/*` → FC; `www-qa.huhansen.com` → `/*` www bucket, `/api/songs` → `www-songs-qa` |
 
 State key: **`terraform-state-qa-hosted`** (distinct from the retired data-only root). QA apply restores the latest saved state from any branch, then saves state even if apply fails, so a cache miss is not the common path. **Push to any non-`main` branch** that touches `terraform/**` runs **Terraform → apply** on QA automatically (same as Deploy API/Web). Manual override: **Actions → Terraform → stack `qa`**. The apply job runs `terraform/scripts/import-existing.sh` first (`FC_FUNCTION=api-qa`, `CDN_DOMAIN=pd-qa.huhansen.com`) so the OTS instance / buckets / CDN domain already created earlier are **adopted**, then reconfigured (CDN origin → web bucket + `/api/*` rules).
 
@@ -38,7 +38,7 @@ State key: **`terraform-state-qa-hosted`** (distinct from the retired data-only 
 Then deploy + DNS (same pattern as prod, just `pd-qa`):
 1. **Push to any non-`main` branch** (or **Actions → Deploy API → stack `qa`**) — builds + ships the API to `api-qa`.
 2. Same for **Deploy Web** — non-`main` pushes target `pd-web-qa` and purge CDN. **`main` pushes deploy Shanghai prod (`cn-shanghai`).**
-3. Cloudflare: `CNAME pd-qa → <cdn_cname output>` and DNS-only `CNAME api.pd-qa → {account_id}.ap-southeast-1.fc.aliyuncs.com`.
+3. Cloudflare: proxied `CNAME pd-qa → <cdn_cname output>`, proxied `CNAME www-qa → <www_cdn_cname output>`, and DNS-only `CNAME api.pd-qa → {account_id}.ap-southeast-1.fc.aliyuncs.com`.
 4. Azure: add redirect URI `https://pd-qa.huhansen.com/api/auth/callback/microsoft-entra-id`.
 
 Photos are uploaded server-side by `api-qa` to `pd-web-qa` and served at `https://pd-qa.huhansen.com/travel/images/...` (the FC env sets `OSS_MEDIA_BUCKET=pd-web-qa`). No `MEDIA_PUBLIC_BASE_URL` needed (it falls back to `AUTH_URL`).
@@ -123,19 +123,20 @@ Optional: `terraform/scripts/cdn-ensure-cas-cert.sh` can order a free DV cert lo
 
 CDN scope: **仅中国内地**. Static origin: `huhansen-web.oss-cn-shanghai.aliyuncs.com`.
 
-### Public personal site — `www.huhansen.cn`
+### Public personal site — `www.huhansen.cn` / QA `www-qa.huhansen.com`
 
-Static cyberpunk intro page plus the song list at `/songs/`. Source: `public-site/` → OSS `huhansen-www` → CDN `www.huhansen.cn`. `GET /api/songs` on that CDN is a separate FC function `www-songs` (`minInstances` 0) that reads OTS table `www_songs` (PK `song_id`, no search index). The signed-in dashboard edits that table at `pd.huhansen.cn/songs/`. Each row stores `tags` as a JSON array; an empty array is public, and `hidden` or `learning` keeps the song off the public page. `scripts/www-songs.mjs` can still import rows. The playlist is not checked into git.
+Static cyberpunk intro page plus the song list at `/songs/`. Source: `public-site/` → OSS `huhansen-www` → CDN `www.huhansen.cn`. QA mirror: OSS `huhansen-www-qa` → CDN `www-qa.huhansen.com`. `GET /api/songs` on that CDN is a separate FC function `www-songs` / `www-songs-qa` (`minInstances` 0) that reads OTS table `www_songs` (PK `song_id`, no search index). The signed-in dashboard edits that table at `pd.huhansen.cn/songs/` (QA: `pd-qa.huhansen.com/songs/`). Each row stores `tags` as a JSON array; an empty array is public, and `hidden` or `learning` keeps the song off the public page. `scripts/www-songs.mjs` can still import rows. The playlist is not checked into git.
 
-1. **Terraform apply** (stack `cn-shanghai`, `create_www_site = true` in tfvars) creates bucket + CDN
-2. Alibaba DNS for `huhansen.cn`:
+1. **Terraform apply** (`create_www_site = true` in both stack tfvars) creates bucket + CDN
+2. DNS:
 
-| 类型 | 主机记录 | 目标 |
-|---|---|---|
-| CNAME | `www` | Terraform output `www_cdn_cname` |
+| Zone | 类型 | 主机记录 | 目标 |
+|---|---|---|---|
+| Alibaba `huhansen.cn` | CNAME | `www` | Terraform output `www_cdn_cname` |
+| Cloudflare `huhansen.com` | CNAME (proxied) | `www-qa` | QA Terraform output `www_cdn_cname` |
 
-3. **HTTPS:** order a CAS DV cert for `www.huhansen.cn` (`CDN_DOMAIN=www.huhansen.cn bash terraform/scripts/cdn-ensure-cas-cert.sh`), set `www_cdn_cas_cert_id` in `env/cn-shanghai.tfvars`, re-apply
-4. **Deploy:** push changes under `public-site/` or run **Actions → Deploy Public Site**. Song API code (`functions/www-songs/`) deploys with **Deploy www songs API** after this stack creates the function.
+3. **HTTPS:** prod orders a CAS DV cert for `www.huhansen.cn` (`CDN_DOMAIN=www.huhansen.cn bash terraform/scripts/cdn-ensure-cas-cert.sh`), set `www_cdn_cas_cert_id` in `env/cn-shanghai.tfvars`, re-apply. QA leaves Aliyun CDN SSL off; Cloudflare Universal SSL terminates visitor HTTPS (Flexible, same as `pd-qa`).
+4. **Deploy:** push changes under `public-site/` or run **Actions → Deploy Public Site** (`main` → prod, other branches → QA). Song API code (`functions/www-songs/`) deploys with **Deploy www songs API** after this stack creates the function.
 5. **Import the playlist** (once the table exists): `node scripts/www-songs.mjs --prod import --from mysonglist`
 
 **CDN cache (`cdn_cache.tf` + deploy workflows):**

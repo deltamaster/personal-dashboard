@@ -130,10 +130,15 @@ main,
 }
 
 .lang-btn {
+  appearance: none;
+  height: auto;
+  min-height: 0;
+  padding: 0;
   border: 0;
   background: none;
   color: var(--muted);
   font: inherit;
+  letter-spacing: inherit;
   cursor: pointer;
 }
 
@@ -287,28 +292,47 @@ textarea {
 }
 
 .actions {
+  position: relative;
+  align-items: center;
   margin-top: 0.85rem;
 }
 
-button,
-.file-btn {
+button {
   appearance: none;
-  border: 1px solid var(--cyan);
-  background: rgba(0, 240, 255, 0.08);
-  color: var(--cyan);
+  -webkit-appearance: none;
   font: inherit;
-  letter-spacing: 0.08em;
-  padding: 0.5rem 0.85rem;
   cursor: pointer;
 }
 
-button:hover,
-.file-btn:hover {
+.actions button,
+.actions .file-btn,
+label.file-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 2.5rem;
+  min-height: 2.5rem;
+  margin: 0;
+  border: 1px solid var(--cyan);
+  background: rgba(0, 240, 255, 0.08);
+  color: var(--cyan);
+  font-size: var(--text-base);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  padding: 0 0.85rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.actions button:hover,
+.actions .file-btn:hover,
+label.file-btn:hover {
   color: var(--yellow);
   border-color: var(--yellow);
 }
 
-button:disabled {
+.actions button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
@@ -330,8 +354,12 @@ button:disabled {
   position: absolute;
   width: 1px;
   height: 1px;
+  padding: 0;
+  margin: -1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .result {
@@ -345,6 +373,24 @@ button:disabled {
   margin-bottom: 0.85rem;
 }
 
+.cert-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  border: 1px solid var(--cyan);
+  background: rgba(0, 240, 255, 0.08);
+  color: var(--cyan);
+  font-size: var(--text-base);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  padding: 0.35rem 0.65rem;
+}
+
+.cert-tabs button:hover,
 .cert-tabs button.is-active {
   color: var(--yellow);
   border-color: var(--yellow);
@@ -381,7 +427,7 @@ button:disabled {
 
 .kv {
   display: grid;
-  grid-template-columns: 10rem 1fr;
+  grid-template-columns: 10rem minmax(0, 1fr);
   gap: 0.35rem 0.85rem;
 }
 
@@ -391,6 +437,7 @@ button:disabled {
 
 .kv dd {
   margin: 0;
+  min-width: 0;
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -408,6 +455,21 @@ button:disabled {
 .ext-list li {
   padding: 0.45rem 0;
   border-top: 1px solid rgba(0, 240, 255, 0.15);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.ext-list .mono,
+.panel-body,
+.result {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.ext-list .mono {
+  word-break: break-all;
 }
 
 .mono {

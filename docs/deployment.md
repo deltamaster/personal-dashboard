@@ -9,7 +9,7 @@ Alibaba Cloud provisioning and deploy steps. Constants and env vars: [AGENTS.md]
 | Shanghai (prod) | `cn-shanghai` | `pd.huhansen.cn` | yes | yes |
 | QA | `ap-southeast-1` | `pd-qa.huhansen.com` | auto on non-`main` push | other branches only |
 
-The public site (`www.huhansen.cn`) is provisioned on the Shanghai stack only.
+The public site prod origin is `www.huhansen.cn` (Shanghai). QA mirrors it at `www-qa.huhansen.com` (Singapore, Cloudflare-proxied).
 
 ---
 
@@ -34,13 +34,13 @@ After first apply:
 | Artifact | Build | Destination |
 |---|---|---|
 | Static UI | `npm run build` → `out/` | OSS web bucket (`huhansen-web` / `pd-web-qa`) |
-| Public site | `public-site/` (static HTML) | OSS `huhansen-www` → `www.huhansen.cn` |
+| Public site | `public-site/` (static HTML) | OSS `huhansen-www` → `www.huhansen.cn` (QA: `huhansen-www-qa` → `www-qa.huhansen.com`) |
 | Dashboard API | `npm run build:api` + `package:api` → `api.zip` | OSS vault → FC custom runtime |
-| Public songs API | `functions/www-songs/` | OSS vault `fc/www-songs.zip` → FC `www-songs` |
+| Public songs API | `functions/www-songs/` | OSS vault `fc/www-songs.zip` → FC `www-songs` (QA: `www-songs-qa`) |
 
 FC runtime env for the dashboard API (set by Terraform and refreshed on Deploy API) includes Auth.js vars, OTS, vault + web bucket names, and `OSS_MEDIA_BUCKET` equal to the web bucket. `AUTH_URL` must be the stack CDN origin.
 
-**Public site (`www.huhansen.cn`):** provision via Terraform (Shanghai stack, `create_www_site = true`). Deploy pages with **Actions → Deploy Public Site** or a `main` push under `public-site/`. Song list page: `public-site/songs/` (`/songs/`). Browser-only toolbox: `public-site/tools/` (`/tools/`). Data: OTS `www_songs`. Public read: FC `www-songs` at `GET /api/songs` (pay-per-invocation, no provisioned instances). Dashboard edits: `/songs/` with `requireSession` on songs API handlers. Deploy `www-songs` with **Actions → Deploy www songs API** after Terraform creates it. Optional import: `node scripts/www-songs.mjs --prod import --from mysonglist`. DNS: CNAME `www` → Terraform output `www_cdn_cname`. Hero layout: [public-site/LAYOUT.md](../public-site/LAYOUT.md).
+**Public site (`www.huhansen.cn` / QA `www-qa.huhansen.com`):** provision via Terraform (`create_www_site = true` on both stacks). Deploy pages with **Actions → Deploy Public Site** or a push under `public-site/` (`main` → prod, other branches → QA). Song list page: `public-site/songs/` (`/songs/`). Browser-only toolbox: `public-site/tools/` (`/tools/`). Data: OTS `www_songs` on that stack's dashboard instance. Public read: FC `www-songs` / `www-songs-qa` at `GET /api/songs` (pay-per-invocation, no provisioned instances). Dashboard edits: `/songs/` with `requireSession` on songs API handlers. Deploy the songs function with **Actions → Deploy www songs API** after Terraform creates it. Optional import: `node scripts/www-songs.mjs --prod import --from mysonglist`. DNS: Alibaba CNAME `www` → Terraform output `www_cdn_cname`; Cloudflare proxied CNAME `www-qa` → QA `www_cdn_cname`. Hero layout: [public-site/LAYOUT.md](../public-site/LAYOUT.md).
 
 ---
 
@@ -59,6 +59,10 @@ FC runtime env for the dashboard API (set by Terraform and refreshed on Deploy A
 | `https://www.huhansen.cn/songs/` | Public song list |
 | `https://www.huhansen.cn/tools/` | Public browser-only toolbox |
 | `GET https://www.huhansen.cn/api/songs` | 200 JSON, no cookie |
+| `https://www-qa.huhansen.com/` | QA public site homepage |
+| `https://www-qa.huhansen.com/songs/` | QA public song list |
+| `https://www-qa.huhansen.com/tools/` | QA browser-only toolbox |
+| `GET https://www-qa.huhansen.com/api/songs` | 200 JSON, no cookie |
 
 ---
 

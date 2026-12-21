@@ -123,8 +123,6 @@ window.SITE_I18N = {
     },
     tools: {
       lead: "完全在浏览器本地运行的实用工具箱，文件不会上传。后续会继续加入更多工具。",
-      hubTitle: "工具箱",
-      hubDesc: "全部工具 · 开放访问",
       x509Title: "X.509 证书解析",
       x509Desc: "PEM / DER · 本地解析",
       imageTitle: "图片裁切压缩",
@@ -268,8 +266,6 @@ window.SITE_I18N = {
     },
     tools: {
       lead: "Browser-only utilities. Files never leave this device. More tools will be added later.",
-      hubTitle: "Toolbox",
-      hubDesc: "All tools · Open access",
       x509Title: "X.509 parser",
       x509Desc: "PEM / DER · Local parse",
       imageTitle: "Image crop & compress",
