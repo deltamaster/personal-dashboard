@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>图片裁切压缩 | 工具箱</title>
+    <meta
+      name="description"
+      content="在浏览器本地裁切、缩放并压缩图片，支持 JPEG / WebP / PNG 导出。"
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://www.huhansen.cn/tools/image/" />
+    <meta name="theme-color" content="#050508" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/tools/tools.css" />
+  </head>
+  <body data-page="image">
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="grid-floor" aria-hidden="true"></div>
+    <header class="site-header">
+      <div class="status-bar">
+        <span class="status-dot"></span>
+        <span>SYS.ONLINE</span>
+        <span>|</span>
+        <span id="clock">--:--:--</span>
+        <span>|</span>
+        <div class="lang-switch" role="group" data-i18n-attr="aria-label:nav.lang">
+          <button type="button" class="lang-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
+          /
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+      <nav class="tools-nav">
+        <a href="/" data-i18n="nav.home">首页</a>
+        <a href="/tools/" data-i18n="nav.tools">工具箱</a>
+      </nav>
+    </header>
+    <main>
+      <div class="hero-block">
+        <p class="kicker" data-i18n="image.kicker">// IMAGE</p>
+        <h1 data-i18n="image.title">CROP / COMPRESS</h1>
+        <p class="lead" data-i18n="image.lead">选择图片后拖动裁切框，再设置尺寸与质量并导出。处理过程不会上传文件。</p>
+      </div>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2 data-i18n="image.file">选择图片</h2>
+        </div>
+        <div class="panel-body">
+          <div class="actions">
+            <label class="file-btn">
+              <span data-i18n="image.file">选择图片</span>
+              <input id="image-file" class="file-input" type="file" accept="image/*" />
+            </label>
+            <button type="button" id="rotate-btn" data-i18n="image.rotate" disabled>旋转 90°</button>
+            <button type="button" id="reset-btn" data-i18n="image.reset" disabled>重置裁切</button>
+          </div>
+          <div id="dropzone" class="dropzone" data-i18n="image.drop">或将图片拖到此处</div>
+          <p id="image-empty" class="empty" data-i18n="image.empty">请先选择一张图片。</p>
+          <p id="image-error" class="status-pill is-error" hidden></p>
+          <div id="stage-wrap" class="stage-wrap" hidden>
+            <canvas id="stage"></canvas>
+            <div id="crop-box" class="crop-box">
+              <span class="crop-handle" data-handle="nw"></span>
+              <span class="crop-handle" data-handle="ne"></span>
+              <span class="crop-handle" data-handle="sw"></span>
+              <span class="crop-handle" data-handle="se"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel result">
+        <div class="panel-header">
+          <h2>EXPORT</h2>
+        </div>
+        <div class="panel-body">
+          <div class="controls">
+            <div class="field">
+              <label for="aspect" data-i18n="image.aspect">比例</label>
+              <select id="aspect">
+                <option value="free" data-i18n="image.free">自由</option>
+                <option value="1">1:1</option>
+                <option value="1.333333">4:3</option>
+                <option value="1.777778">16:9</option>
+                <option value="1.5">3:2</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="max-w" data-i18n="image.maxW">最大宽度</label>
+              <input id="max-w" type="number" min="1" placeholder="—" />
+            </div>
+            <div class="field">
+              <label for="max-h" data-i18n="image.maxH">最大高度</label>
+              <input id="max-h" type="number" min="1" placeholder="—" />
+            </div>
+            <div class="field">
+              <label for="format" data-i18n="image.format">格式</label>
+              <select id="format">
+                <option value="jpeg">JPEG</option>
+                <option value="webp">WebP</option>
+                <option value="png">PNG</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="quality"><span data-i18n="image.quality">质量</span> <span id="quality-value">0.82</span></label>
+              <input id="quality" type="range" min="0.4" max="1" step="0.01" value="0.82" />
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" id="export-btn" data-i18n="image.export" disabled>导出下载</button>
+          </div>
+          <div class="stats">
+            <div class="stat"><span data-i18n="image.original">原图</span><strong id="stat-original">—</strong></div>
+            <div class="stat"><span data-i18n="image.crop">裁切区域</span><strong id="stat-crop">—</strong></div>
+            <div class="stat"><span data-i18n="image.output">输出</span><strong id="stat-output">—</strong></div>
+          </div>
+          <div class="preview" id="preview-wrap" hidden>
+            <img id="preview" alt="" />
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p>© <span id="year"></span> Hansen Hu</p>
+      <p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" data-i18n="footer.icp">
+          沪ICP备2026030261号-1
+        </a>
+      </p>
+    </footer>
+    <script src="/tools/i18n.js"></script>
+    <script src="/tools/tools.js"></script>
+    <script src="/tools/image/image-logic.js"></script>
+    <script src="/tools/image/image.js"></script>
+  </body>
+</html>

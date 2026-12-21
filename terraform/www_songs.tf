@@ -86,14 +86,6 @@ resource "alicloud_fcv3_trigger" "www_songs" {
   })
 }
 
-resource "alicloud_fcv3_provision_config" "www_songs" {
-  count = var.create_www_site ? 1 : 0
-
-  function_name = alicloud_fcv3_function.www_songs[0].function_name
-  qualifier     = "LATEST"
-  target        = 0
-}
-
 locals {
   www_songs_origin_host = var.create_www_site ? regex(
     "^https?://([^/]+)",

@@ -147,6 +147,78 @@ import_if_missing() {
   fi
 }
 
+drop_state_if_present() {
+  local addr="$1"
+  if terraform state show "$addr" >/dev/null 2>&1; then
+    echo "Dropping unmanaged state: $addr"
+    terraform state rm "$addr"
+  fi
+}
+
+www_site_enabled() {
+  if [ "${TF_STACK:-}" = "qa" ]; then
+    return 1
+  fi
+  if [ -n "${TFVARS_FILE:-}" ] && [ -f "$TFVARS_FILE" ] && grep -Eq 'create_www_site[[:space:]]*=[[:space:]]*true' "$TFVARS_FILE"; then
+    return 0
+  fi
+  return 1
+}
+
+# FC default is already 0 provisioned instances. A stored config is only needed
+# when min instances > 0. Delete leftovers so apply stays pay-per-use.
+ensure_no_provisioned_instances() {
+  local function_name="$1"
+  if [ -z "$function_name" ]; then
+    return 0
+  fi
+  if ! configure_aliyun_cli; then
+    echo "aliyun CLI unavailable — skipping provision cleanup for $function_name"
+    return 0
+  fi
+
+  local listed
+  listed=$(fc_api GET "/2023-03-30/provision-configs" 2>/dev/null || true)
+  if ! echo "$listed" | jq -e --arg fn "$function_name" '
+    (.provisionConfigs // [])
+    | if type == "array" then . else [] end
+    | map(select((.functionArn // "") | test("/functions/" + $fn + "(/|$)")))
+    | length > 0
+  ' >/dev/null 2>&1; then
+    echo "No stored provision config for $function_name"
+    return 0
+  fi
+
+  echo "Deleting stored provision config for $function_name (keep min instances 0)"
+  fc_api DELETE "/2023-03-30/functions/${function_name}/provision-config" --qualifier LATEST >/dev/null 2>&1 || true
+  fc_api DELETE "/2023-03-30/functions/${function_name}/provision-config" >/dev/null 2>&1 || true
+}
+
+cdn_domain_configs_json() {
+  local domain="$1"
+  local function_name="$2"
+  aliyun cdn DescribeCdnDomainConfigs \
+    --DomainName "$domain" \
+    --FunctionNames "$function_name" \
+    --profile import-base \
+    --region "${ALICLOUD_REGION:-cn-shanghai}" 2>/dev/null \
+    | jq -c '
+      .DomainConfigs.DomainConfig // []
+      | if type == "array" then . else [.] end
+    '
+}
+
+cdn_config_arg() {
+  local config_json="$1"
+  local arg_name="$2"
+  echo "$config_json" | jq -r --arg name "$arg_name" '
+    (.FunctionArgs.FunctionArg // [])
+    | if type == "array" then . else [.] end
+    | map(select(.ArgName == $name) | .ArgValue)
+    | .[0] // empty
+  '
+}
+
 import_cdn_tls_config() {
   local domain="$1"
   local tf_addr="$2"
@@ -158,17 +230,76 @@ import_cdn_tls_config() {
     return 0
   fi
   local config_id
-  config_id=$(aliyun cdn DescribeCdnDomainConfigs \
-    --DomainName "$domain" \
-    --FunctionNames https_tls_version \
-    --profile import-base \
-    --region "${ALICLOUD_REGION:-cn-shanghai}" 2>/dev/null \
-    | jq -r '.DomainConfigs.DomainConfig[0].ConfigId // empty')
+  config_id=$(cdn_domain_configs_json "$domain" "https_tls_version" | jq -r '.[0].ConfigId // empty')
   if [ -z "$config_id" ]; then
     echo "No https_tls_version on $domain — Terraform will create tls policy"
     return 0
   fi
   import_if_missing "$tf_addr" "${domain}:https_tls_version:${config_id}"
+}
+
+import_cdn_config_match() {
+  local domain="$1"
+  local function_name="$2"
+  local tf_addr="$3"
+  local arg_name="${4:-}"
+  local arg_value="${5:-}"
+  if [ -z "$domain" ]; then
+    return 0
+  fi
+  if ! configure_aliyun_cli; then
+    echo "aliyun CLI unavailable — skipping CDN import for $tf_addr"
+    return 0
+  fi
+  local configs config_id=""
+  configs=$(cdn_domain_configs_json "$domain" "$function_name")
+  if [ -z "$arg_name" ]; then
+    config_id=$(echo "$configs" | jq -r '.[0].ConfigId // empty')
+  else
+    local config
+    while IFS= read -r config; do
+      [ -z "$config" ] && continue
+      if [ "$(cdn_config_arg "$config" "$arg_name")" = "$arg_value" ]; then
+        config_id=$(echo "$config" | jq -r '.ConfigId // empty')
+        break
+      fi
+    done <<< "$(echo "$configs" | jq -c '.[]')"
+  fi
+  if [ -z "$config_id" ]; then
+    echo "No matching CDN config for $tf_addr on $domain"
+    return 0
+  fi
+  import_if_missing "$tf_addr" "${domain}:${function_name}:${config_id}"
+}
+
+import_dashboard_cdn_configs() {
+  local domain="$1"
+  if [ -z "$domain" ]; then
+    return 0
+  fi
+  import_cdn_config_match "$domain" "https_force" 'alicloud_cdn_domain_config.force_https[0]'
+  import_cdn_config_match "$domain" "path_based_ttl_set" 'alicloud_cdn_domain_config.api_no_cache[0]' "path" "/api"
+  import_cdn_config_match "$domain" "default_ttl_code" 'alicloud_cdn_domain_config.no_cache_redirect_status[0]'
+  import_cdn_config_match "$domain" "filetype_based_ttl_set" 'alicloud_cdn_domain_config.html_short_cache[0]' "file_type" "html"
+  import_cdn_config_match "$domain" "filetype_based_ttl_set" 'alicloud_cdn_domain_config.static_long_cache[0]' "file_type" "css,js,jpg,jpeg,png,gif,svg,webp,ico,woff,woff2,ttf,eot,map"
+  import_cdn_config_match "$domain" "back_to_origin_url_rewrite" 'alicloud_cdn_domain_config.root_index_rewrite[0]' "source_url" "^/$"
+  import_cdn_config_match "$domain" "back_to_origin_url_rewrite" 'alicloud_cdn_domain_config.subdir_index_rewrite[0]' "source_url" "^/(?!api/)(.+/)$"
+  import_cdn_config_match "$domain" "back_to_origin_url_rewrite" 'alicloud_cdn_domain_config.no_slash_index_rewrite[0]' "source_url" "^/(?!api/)((?:[^./]+/)*[^./]+)$"
+}
+
+import_www_cdn_configs() {
+  local domain="$1"
+  if [ -z "$domain" ]; then
+    return 0
+  fi
+  import_cdn_config_match "$domain" "https_force" 'alicloud_cdn_domain_config.www_force_https[0]'
+  import_cdn_config_match "$domain" "filetype_based_ttl_set" 'alicloud_cdn_domain_config.www_html_short_cache[0]' "file_type" "html"
+  import_cdn_config_match "$domain" "filetype_based_ttl_set" 'alicloud_cdn_domain_config.www_static_long_cache[0]' "file_type" "css,js,jpg,jpeg,png,gif,svg,webp,ico,woff,woff2,ttf,eot"
+  import_cdn_config_match "$domain" "filetype_based_ttl_set" 'alicloud_cdn_domain_config.www_seo_meta_cache[0]' "file_type" "txt,xml"
+  import_cdn_config_match "$domain" "back_to_origin_url_rewrite" 'alicloud_cdn_domain_config.www_root_index_rewrite[0]' "source_url" "^/$"
+  import_cdn_config_match "$domain" "back_to_origin_url_rewrite" 'alicloud_cdn_domain_config.www_subdir_index_rewrite[0]' "source_url" "^/(?!api/)(.+/)$"
+  import_cdn_config_match "$domain" "back_to_origin_url_rewrite" 'alicloud_cdn_domain_config.www_no_slash_index_rewrite[0]' "source_url" "^/(?!api/)((?:[^./]+/)*[^./]+)$"
+  import_cdn_config_match "$domain" "path_based_ttl_set" 'alicloud_cdn_domain_config.www_songs_no_cache[0]' "path" "/api/songs"
 }
 
 prune_state_prefix() {
@@ -272,6 +403,7 @@ OTS_TABLES=(
   pd_flights
   pd_trains
   pd_movies
+  www_songs
 )
 
 if terraform state show alicloud_ots_instance.main >/dev/null 2>&1; then
@@ -293,9 +425,21 @@ else
     prune_state_prefix "alicloud_fcv3_"
   else
     import_if_missing alicloud_fcv3_trigger.http "${FC_FUNCTION}:${FC_HTTP_TRIGGER}"
-    import_if_missing alicloud_fcv3_provision_config.api "$FC_FUNCTION"
+    drop_state_if_present alicloud_fcv3_provision_config.api
     reconcile_fc_custom_domain_state
   fi
+fi
+
+drop_state_if_present alicloud_fcv3_provision_config.api
+ensure_no_provisioned_instances "$FC_FUNCTION"
+
+if www_site_enabled && configure_aliyun_cli && fc_api GET "/2023-03-30/functions/www-songs" >/dev/null 2>&1; then
+  import_if_missing 'alicloud_fcv3_function.www_songs[0]' "www-songs"
+  import_if_missing 'alicloud_fcv3_trigger.www_songs[0]' "www-songs:http"
+  drop_state_if_present 'alicloud_fcv3_provision_config.www_songs[0]'
+  ensure_no_provisioned_instances "www-songs"
+else
+  drop_state_if_present 'alicloud_fcv3_provision_config.www_songs[0]'
 fi
 
 OSS_WEB_BUCKET="${OSS_WEB_BUCKET:-huhansen-web}"
@@ -308,6 +452,8 @@ import_if_missing alicloud_oss_bucket_acl.web "$OSS_WEB_BUCKET"
 import_if_missing alicloud_oss_bucket_acl.vault "$OSS_VAULT_BUCKET"
 import_if_missing alicloud_oss_bucket_website.web "$OSS_WEB_BUCKET"
 import_if_missing alicloud_oss_bucket_cors.vault "$OSS_VAULT_BUCKET"
+# alicloud_oss_bucket_object does not support import; apply recreates/overwrites
+# the bootstrap zip and ignore_changes keeps later deploys from drifting.
 
 if [ -n "${CDN_DOMAIN:-}" ]; then
   if terraform state show 'alicloud_cdn_domain_new.main[0]' >/dev/null 2>&1; then
@@ -327,18 +473,24 @@ if [ -n "${CDN_DOMAIN:-}" ]; then
     bash scripts/cdn-sync-api-origin.sh
   fi
 
-  import_cdn_tls_config "$CDN_DOMAIN" 'alicloud_cdn_domain_config.tls_policy[0]'
+  if [ "${TF_STACK:-}" != "qa" ]; then
+    import_cdn_tls_config "$CDN_DOMAIN" 'alicloud_cdn_domain_config.tls_policy[0]'
+  fi
+  import_dashboard_cdn_configs "$CDN_DOMAIN"
 fi
 
-OSS_WWW_BUCKET="${OSS_WWW_BUCKET:-huhansen-www}"
-WWW_CDN_DOMAIN="${WWW_CDN_DOMAIN:-www.huhansen.cn}"
+if www_site_enabled; then
+  OSS_WWW_BUCKET="${OSS_WWW_BUCKET:-huhansen-www}"
+  WWW_CDN_DOMAIN="${WWW_CDN_DOMAIN:-www.huhansen.cn}"
 
-import_if_missing 'alicloud_oss_bucket.www[0]' "$OSS_WWW_BUCKET"
-import_if_missing 'alicloud_oss_bucket_public_access_block.www[0]' "$OSS_WWW_BUCKET"
-import_if_missing 'alicloud_oss_bucket_acl.www[0]' "$OSS_WWW_BUCKET"
-import_if_missing 'alicloud_oss_bucket_website.www[0]' "$OSS_WWW_BUCKET"
+  import_if_missing 'alicloud_oss_bucket.www[0]' "$OSS_WWW_BUCKET"
+  import_if_missing 'alicloud_oss_bucket_public_access_block.www[0]' "$OSS_WWW_BUCKET"
+  import_if_missing 'alicloud_oss_bucket_acl.www[0]' "$OSS_WWW_BUCKET"
+  import_if_missing 'alicloud_oss_bucket_website.www[0]' "$OSS_WWW_BUCKET"
 
-if [ -n "${WWW_CDN_DOMAIN:-}" ]; then
-  import_if_missing 'alicloud_cdn_domain_new.www[0]' "$WWW_CDN_DOMAIN"
-  import_cdn_tls_config "$WWW_CDN_DOMAIN" 'alicloud_cdn_domain_config.www_tls_policy[0]'
+  if [ -n "${WWW_CDN_DOMAIN:-}" ]; then
+    import_if_missing 'alicloud_cdn_domain_new.www[0]' "$WWW_CDN_DOMAIN"
+    import_cdn_tls_config "$WWW_CDN_DOMAIN" 'alicloud_cdn_domain_config.www_tls_policy[0]'
+    import_www_cdn_configs "$WWW_CDN_DOMAIN"
+  fi
 fi

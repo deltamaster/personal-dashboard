@@ -28,6 +28,7 @@ Personal dashboard for one user (`huhansen318@hotmail.com`):
 | **Travel** | Visits, flights, trains, CDN-served photo gallery |
 | **Movies** | Douban-linked watch log, ratings, director stats |
 | **Songs** | Public playlist (`www.huhansen.cn/songs`), edited on the dashboard |
+| **Public tools** | Browser-only utilities at `www.huhansen.cn/tools` (X.509 parser, image crop/compress) |
 
 The public personal site (`www.huhansen.cn`) is a separate static origin in `public-site/`. Modules use live OTS data in production. One-off SQLite import scripts remain under `scripts/` (see [TECHNICAL_SPEC.md § Migration](./TECHNICAL_SPEC.md#migration)).
 
@@ -59,7 +60,7 @@ The public personal site (`www.huhansen.cn`) is a separate static origin in `pub
 
 | Pattern | Example | Why it hurts here |
 |---|---|---|
-| Always-on compute | ECS, ECI, ACK nodes, FC **`minInstances` > 0** | Charges 24×7 even with zero requests. **Rule:** `FC_MIN_INSTANCES=0`; Terraform `alicloud_fcv3_provision_config` `target = 0`. |
+| Always-on compute | ECS, ECI, ACK nodes, FC **`minInstances` > 0** | Charges 24×7 even with zero requests. **Rule:** `FC_MIN_INSTANCES=0`; leave FC provision unset (default 0). Do not manage `alicloud_fcv3_provision_config` with `target = 0` — Aliyun does not persist that config, and Terraform create then fails on read. |
 | Reserved throughput | OTS **预留读/写 CU** on tables; Tablestore **多元索引** (`#search_index` 预留读) | Hourly per CU / per index, **independent of queries**. Six unused search indexes across three OTS instances cost ~**¥120+/month** in 2026 while actual 按量读/写 stayed in the free tier. **Rule:** no search indexes; no manual reserved CU unless measured need. |
 | Duplicate prod stacks | Running **QA + CN prod** all month with the same reserved extras | Multiplies fixed lines (indexes, reserved CU) by stack count. **Rule:** tear down or avoid reserved features on QA; don’t leave QA infra provisioned when not testing. |
 | Always-on networking | NAT Gateway, SLB/ALB with hourly fee, VPN | Hourly + traffic. **Rule:** CDN → OSS / FC HTTP trigger only; no NAT/SLB in architecture. |

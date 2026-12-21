@@ -50,12 +50,9 @@ resource "alicloud_fcv3_trigger" "http" {
   })
 }
 
-# Explicitly zero provisioned instances (pay-per-use only).
-resource "alicloud_fcv3_provision_config" "api" {
-  function_name = alicloud_fcv3_function.api.function_name
-  qualifier     = "LATEST"
-  target        = 0
-}
+# FC default is 0 provisioned instances (pay-per-use). PutProvisionConfig with
+# target 0 does not persist a ProvisionConfig, so managing that resource fails
+# on read-after-write. Keep min instances at 0 by leaving provision unset.
 
 # OAuth sign-in returns 302 to Microsoft; FC blocks external redirects on *.fcapp.run.
 # Bind the public app domain so CDN can back-to-origin with Host: var.domain.

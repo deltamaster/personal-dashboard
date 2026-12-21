@@ -18,6 +18,7 @@ window.SITE_I18N = {
       initiatives: "技术领导力 · ",
       skills: "技能专长 · ",
       life: "个人生活 · ",
+      tools: "实用工具 · ",
       contact: "联系方式 · ",
       heroName: "胡瀚森 ",
       nav: "主导航",
@@ -120,6 +121,15 @@ window.SITE_I18N = {
       statChina: "中国城市与乡镇",
       statCountries: "国家与地区",
     },
+    tools: {
+      lead: "完全在浏览器本地运行的实用工具箱，文件不会上传。后续会继续加入更多工具。",
+      hubTitle: "工具箱",
+      hubDesc: "全部工具 · 开放访问",
+      x509Title: "X.509 证书解析",
+      x509Desc: "PEM / DER · 本地解析",
+      imageTitle: "图片裁切压缩",
+      imageDesc: "裁切 · 缩放 · 导出",
+    },
     contact: {
       wechat: {
         title: "微信公众号",
@@ -129,6 +139,7 @@ window.SITE_I18N = {
       },
     },
     footer: {
+      tools: "工具箱",
       songs: "歌单",
     },
   },
@@ -151,6 +162,7 @@ window.SITE_I18N = {
       initiatives: "Technical leadership · ",
       skills: "Skills · ",
       life: "Personal life · ",
+      tools: "Utilities · ",
       contact: "Contact · ",
       heroName: "Hansen Hu ",
       nav: "Main navigation",
@@ -254,6 +266,15 @@ window.SITE_I18N = {
       statChina: "cities & towns in China",
       statCountries: "countries & regions",
     },
+    tools: {
+      lead: "Browser-only utilities. Files never leave this device. More tools will be added later.",
+      hubTitle: "Toolbox",
+      hubDesc: "All tools · Open access",
+      x509Title: "X.509 parser",
+      x509Desc: "PEM / DER · Local parse",
+      imageTitle: "Image crop & compress",
+      imageDesc: "Crop · Resize · Export",
+    },
     contact: {
       wechat: {
         title: "WeChat Official Account",
@@ -263,6 +284,7 @@ window.SITE_I18N = {
       },
     },
     footer: {
+      tools: "Tools",
       songs: "Songs",
     },
   },

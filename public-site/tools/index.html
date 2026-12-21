@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>工具箱 | Hansen Hu</title>
+    <meta
+      name="description"
+      content="完全在浏览器本地运行的实用工具：X.509 证书解析、图片裁切压缩。文件不会上传。"
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://www.huhansen.cn/tools/" />
+    <meta name="theme-color" content="#050508" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/tools/tools.css" />
+  </head>
+  <body data-page="hub">
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="grid-floor" aria-hidden="true"></div>
+    <header class="site-header">
+      <div class="status-bar">
+        <span class="status-dot"></span>
+        <span>SYS.ONLINE</span>
+        <span>|</span>
+        <span id="clock">--:--:--</span>
+        <span>|</span>
+        <div class="lang-switch" role="group" data-i18n-attr="aria-label:nav.lang">
+          <button type="button" class="lang-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
+          /
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+      <nav class="tools-nav">
+        <a href="/" data-i18n="nav.home">首页</a>
+        <a href="/tools/" aria-current="page" data-i18n="nav.tools">工具箱</a>
+      </nav>
+    </header>
+    <main>
+      <div class="hero-block">
+        <p class="kicker" data-i18n="hub.kicker">// LOCAL TOOLKIT</p>
+        <h1 data-i18n="hub.title">TOOLS</h1>
+        <p class="lead" data-i18n="hub.lead">
+          全部在浏览器本地完成，证书和图片都不会离开这台设备。后续会继续加入更多工具。
+        </p>
+        <p class="privacy" data-i18n="hub.privacy">本地处理 · 无上传 · 开放访问</p>
+      </div>
+      <div class="tool-grid">
+        <a class="tool-card" href="/tools/x509/">
+          <h2 data-i18n="hub.x509Title">X.509 证书解析</h2>
+          <p data-i18n="hub.x509Desc">粘贴 PEM 或打开证书文件，查看主题、颁发者、有效期、SAN、密钥用法和指纹。</p>
+          <span class="tool-open" data-i18n="hub.open">打开工具</span>
+        </a>
+        <a class="tool-card" href="/tools/image/">
+          <h2 data-i18n="hub.imageTitle">图片裁切压缩</h2>
+          <p data-i18n="hub.imageDesc">裁切画面、限制边长，并按质量导出 JPEG / WebP / PNG。</p>
+          <span class="tool-open" data-i18n="hub.open">打开工具</span>
+        </a>
+      </div>
+    </main>
+    <footer class="site-footer">
+      <p>© <span id="year"></span> Hansen Hu</p>
+      <p>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" data-i18n="footer.icp">
+          沪ICP备2026030261号-1
+        </a>
+      </p>
+    </footer>
+    <script src="/tools/i18n.js"></script>
+    <script src="/tools/tools.js"></script>
+  </body>
+</html>

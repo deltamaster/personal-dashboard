@@ -214,7 +214,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: personal-dashboard
     concurrency:
-      group: terraform-qa-${{ github.ref }}
+      group: terraform-qa
       cancel-in-progress: false
     env:
       TF_STACK: qa
@@ -268,11 +268,13 @@ jobs:
           fi
 
       - name: Restore Terraform state
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: terraform/terraform.tfstate
-          key: ${{ env.STATE_KEY }}-${{ github.ref_name }}
-          restore-keys: ${{ env.STATE_KEY }}-main
+          # One QA stack: restore the latest saved state from any branch.
+          key: ${{ env.STATE_KEY }}-${{ github.run_id }}
+          restore-keys: |
+            ${{ env.STATE_KEY }}-
 
       - uses: hashicorp/setup-terraform@v3
         with:
@@ -321,6 +323,13 @@ jobs:
             EXTRA+=(-var="create_fc_custom_domain=false")
           fi
           terraform apply "${EXTRA[@]}" -input=false -auto-approve
+
+      - name: Save Terraform state cache
+        if: always() && needs.resolve-stacks.outputs.should_apply == 'true' && hashFiles('terraform/terraform.tfstate') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: terraform/terraform.tfstate
+          key: ${{ env.STATE_KEY }}-${{ github.run_id }}
 
       - name: Upload Terraform state backup
         if: always() && needs.resolve-stacks.outputs.should_apply == 'true'
