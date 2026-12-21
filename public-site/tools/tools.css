@@ -544,6 +544,75 @@ label.file-btn:hover {
   border: 1px solid var(--border);
 }
 
+h3 {
+  margin: 1rem 0 0.45rem;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+}
+
+.output-block,
+textarea.output {
+  margin: 0;
+  min-height: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.output-block {
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  background: rgba(5, 5, 8, 0.9);
+}
+
+textarea.output {
+  min-height: 140px;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.check-row label {
+  margin: 0;
+}
+
+.check-row input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--cyan);
+}
+
+.hash-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.copy-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2rem;
+  margin: 0;
+  padding: 0 0.65rem;
+  border: 1px solid var(--cyan);
+  background: rgba(0, 240, 255, 0.08);
+  color: var(--cyan);
+  font-size: var(--text-sm);
+  letter-spacing: 0.08em;
+}
+
+.copy-inline:hover {
+  color: var(--yellow);
+  border-color: var(--yellow);
+}
+
 .site-footer {
   margin-top: 2rem;
   padding: 1.25rem;

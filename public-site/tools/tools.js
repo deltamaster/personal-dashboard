@@ -30,6 +30,18 @@
     if (page === "image") {
       return { title: t.meta.imageTitle, description: t.meta.imageDescription };
     }
+    if (page === "jwt") {
+      return { title: t.meta.jwtTitle, description: t.meta.jwtDescription };
+    }
+    if (page === "base64") {
+      return { title: t.meta.base64Title, description: t.meta.base64Description };
+    }
+    if (page === "hash") {
+      return { title: t.meta.hashTitle, description: t.meta.hashDescription };
+    }
+    if (page === "url") {
+      return { title: t.meta.urlTitle, description: t.meta.urlDescription };
+    }
     return { title: t.meta.hubTitle, description: t.meta.hubDescription };
   }
 
