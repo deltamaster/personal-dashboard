@@ -2,26 +2,75 @@ name: Deploy Public Site
 
 on:
   push:
-    branches: [main]
     paths:
       - "public-site/**"
       - ".github/workflows/deploy-public-site.yml"
   workflow_dispatch:
+    inputs:
+      stack:
+        description: "Region stack"
+        required: true
+        default: cn-shanghai
+        type: choice
+        options:
+          - cn-shanghai
+          - qa
 
 jobs:
+  resolve-stacks:
+    runs-on: ubuntu-latest
+    outputs:
+      stacks: ${{ steps.out.outputs.stacks }}
+    steps:
+      - id: out
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            stacks='["${{ github.event.inputs.stack }}"]'
+          elif [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            stacks='["cn-shanghai"]'
+          else
+            stacks='["qa"]'
+          fi
+          echo "stacks=${stacks}" >> "$GITHUB_OUTPUT"
+          echo "Deploy targets: ${stacks}"
+
   deploy:
+    needs: resolve-stacks
     runs-on: ubuntu-latest
     environment: personal-dashboard
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: ${{ fromJSON(needs.resolve-stacks.outputs.stacks) }}
     concurrency:
-      group: deploy-public-site-${{ github.ref }}
+      group: deploy-public-site-${{ matrix.stack }}-${{ github.ref }}
       cancel-in-progress: true
-    env:
-      OSS_ENDPOINT: oss-cn-shanghai.aliyuncs.com
-      OSS_WWW_BUCKET: huhansen-www
-      CDN_DOMAIN: www.huhansen.cn
-      ALICLOUD_REGION: cn-shanghai
     steps:
       - uses: actions/checkout@v4
+
+      - name: Resolve deployment stack
+        run: |
+          STACK="${{ matrix.stack }}"
+          echo "STACK=$STACK" >> "$GITHUB_ENV"
+          case "$STACK" in
+            cn-shanghai)
+              echo "OSS_ENDPOINT=oss-cn-shanghai.aliyuncs.com" >> "$GITHUB_ENV"
+              echo "OSS_WWW_BUCKET=huhansen-www" >> "$GITHUB_ENV"
+              echo "CDN_DOMAIN=www.huhansen.cn" >> "$GITHUB_ENV"
+              echo "ALICLOUD_REGION=cn-shanghai" >> "$GITHUB_ENV"
+              ;;
+            qa)
+              echo "OSS_ENDPOINT=oss-ap-southeast-1.aliyuncs.com" >> "$GITHUB_ENV"
+              echo "OSS_WWW_BUCKET=huhansen-www-qa" >> "$GITHUB_ENV"
+              echo "CDN_DOMAIN=www-qa.huhansen.com" >> "$GITHUB_ENV"
+              echo "ALICLOUD_REGION=ap-southeast-1" >> "$GITHUB_ENV"
+              ;;
+            *)
+              echo "::error::Unknown stack: $STACK"
+              exit 1
+              ;;
+          esac
+          echo "Deploying stack=$STACK (ref=${{ github.ref }}, event=${{ github.event_name }})"
 
       - name: Validate required secrets
         env:
@@ -79,7 +128,7 @@ jobs:
         run: |
           ossutil config -e "$OSS_ENDPOINT" -i "$ALIBABA_CLOUD_ACCESS_KEY_ID" -k "$ALIBABA_CLOUD_ACCESS_KEY_SECRET" -t "$ALIBABA_CLOUD_SECURITY_TOKEN" -L CH
           if ! ossutil ls "oss://${OSS_WWW_BUCKET}/" --limited-num 1 >/dev/null 2>&1; then
-            echo "::error::OSS bucket ${OSS_WWW_BUCKET} does not exist. Run Terraform apply (cn-shanghai stack) first."
+            echo "::error::OSS bucket ${OSS_WWW_BUCKET} does not exist. Run Terraform apply (${STACK} stack) first."
             exit 1
           fi
           ossutil cp -r public-site/ "oss://${OSS_WWW_BUCKET}/" --update --force --disable-dir-object

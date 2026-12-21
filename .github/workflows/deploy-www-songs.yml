@@ -2,27 +2,77 @@ name: Deploy www songs API
 
 on:
   push:
-    branches: [main]
     paths:
       - "functions/www-songs/**"
       - ".github/workflows/deploy-www-songs.yml"
   workflow_dispatch:
+    inputs:
+      stack:
+        description: "Region stack"
+        required: true
+        default: cn-shanghai
+        type: choice
+        options:
+          - cn-shanghai
+          - qa
 
 jobs:
+  resolve-stacks:
+    runs-on: ubuntu-latest
+    outputs:
+      stacks: ${{ steps.out.outputs.stacks }}
+    steps:
+      - id: out
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            stacks='["${{ github.event.inputs.stack }}"]'
+          elif [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            stacks='["cn-shanghai"]'
+          else
+            stacks='["qa"]'
+          fi
+          echo "stacks=${stacks}" >> "$GITHUB_OUTPUT"
+          echo "Deploy targets: ${stacks}"
+
   deploy:
+    needs: resolve-stacks
     runs-on: ubuntu-latest
     environment: personal-dashboard
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: ${{ fromJSON(needs.resolve-stacks.outputs.stacks) }}
     concurrency:
-      group: deploy-www-songs-${{ github.ref }}
+      group: deploy-www-songs-${{ matrix.stack }}-${{ github.ref }}
       cancel-in-progress: true
-    env:
-      FC_REGION: cn-shanghai
-      FC_FUNCTION: www-songs
-      FC_CODE_KEY: fc/www-songs.zip
-      OSS_ENDPOINT: oss-cn-shanghai.aliyuncs.com
-      OSS_VAULT_BUCKET: personal-dashboard-vault
     steps:
       - uses: actions/checkout@v4
+
+      - name: Resolve deployment stack
+        run: |
+          STACK="${{ matrix.stack }}"
+          echo "STACK=$STACK" >> "$GITHUB_ENV"
+          case "$STACK" in
+            cn-shanghai)
+              echo "FC_REGION=cn-shanghai" >> "$GITHUB_ENV"
+              echo "FC_FUNCTION=www-songs" >> "$GITHUB_ENV"
+              echo "FC_CODE_KEY=fc/www-songs.zip" >> "$GITHUB_ENV"
+              echo "OSS_ENDPOINT=oss-cn-shanghai.aliyuncs.com" >> "$GITHUB_ENV"
+              echo "OSS_VAULT_BUCKET=personal-dashboard-vault" >> "$GITHUB_ENV"
+              ;;
+            qa)
+              echo "FC_REGION=ap-southeast-1" >> "$GITHUB_ENV"
+              echo "FC_FUNCTION=www-songs-qa" >> "$GITHUB_ENV"
+              echo "FC_CODE_KEY=fc/www-songs-qa.zip" >> "$GITHUB_ENV"
+              echo "OSS_ENDPOINT=oss-ap-southeast-1.aliyuncs.com" >> "$GITHUB_ENV"
+              echo "OSS_VAULT_BUCKET=pd-vault-qa" >> "$GITHUB_ENV"
+              ;;
+            *)
+              echo "::error::Unknown stack: $STACK"
+              exit 1
+              ;;
+          esac
+          echo "Deploying stack=$STACK (ref=${{ github.ref }}, event=${{ github.event_name }})"
 
       - name: Validate required secrets
         env:
@@ -105,7 +155,7 @@ jobs:
             --sts-token "$ALIBABA_CLOUD_SECURITY_TOKEN" \
             --region "$FC_REGION"
 
-          # Terraform creates the function on the same main push. Wait if this job starts first.
+          # Terraform creates the function on the same push. Wait if this job starts first.
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
             if aliyun fc PUT "/2023-03-30/functions/${FC_FUNCTION}" \
               --body "{
@@ -119,5 +169,5 @@ jobs:
             echo "Function update failed (attempt ${attempt}/10). Waiting for Terraform to create ${FC_FUNCTION}."
             sleep 30
           done
-          echo "::error::www-songs function was not updated. Apply the cn-shanghai Terraform stack, then re-run this workflow."
+          echo "::error::${FC_FUNCTION} was not updated. Apply the ${STACK} Terraform stack, then re-run this workflow."
           exit 1
