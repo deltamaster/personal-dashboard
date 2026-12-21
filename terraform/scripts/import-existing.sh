@@ -156,9 +156,6 @@ drop_state_if_present() {
 }
 
 www_site_enabled() {
-  if [ "${TF_STACK:-}" = "qa" ]; then
-    return 1
-  fi
   if [ -n "${TFVARS_FILE:-}" ] && [ -f "$TFVARS_FILE" ] && grep -Eq 'create_www_site[[:space:]]*=[[:space:]]*true' "$TFVARS_FILE"; then
     return 0
   fi
@@ -433,11 +430,18 @@ fi
 drop_state_if_present alicloud_fcv3_provision_config.api
 ensure_no_provisioned_instances "$FC_FUNCTION"
 
-if www_site_enabled && configure_aliyun_cli && fc_api GET "/2023-03-30/functions/www-songs" >/dev/null 2>&1; then
-  import_if_missing 'alicloud_fcv3_function.www_songs[0]' "www-songs"
-  import_if_missing 'alicloud_fcv3_trigger.www_songs[0]' "www-songs:http"
+if [ -z "${WWW_SONGS_FUNCTION:-}" ]; then
+  if [ "${TF_STACK:-}" = "qa" ]; then
+    WWW_SONGS_FUNCTION="www-songs-qa"
+  else
+    WWW_SONGS_FUNCTION="www-songs"
+  fi
+fi
+if www_site_enabled && configure_aliyun_cli && fc_api GET "/2023-03-30/functions/${WWW_SONGS_FUNCTION}" >/dev/null 2>&1; then
+  import_if_missing 'alicloud_fcv3_function.www_songs[0]' "$WWW_SONGS_FUNCTION"
+  import_if_missing 'alicloud_fcv3_trigger.www_songs[0]' "${WWW_SONGS_FUNCTION}:http"
   drop_state_if_present 'alicloud_fcv3_provision_config.www_songs[0]'
-  ensure_no_provisioned_instances "www-songs"
+  ensure_no_provisioned_instances "$WWW_SONGS_FUNCTION"
 else
   drop_state_if_present 'alicloud_fcv3_provision_config.www_songs[0]'
 fi
@@ -480,8 +484,13 @@ if [ -n "${CDN_DOMAIN:-}" ]; then
 fi
 
 if www_site_enabled; then
-  OSS_WWW_BUCKET="${OSS_WWW_BUCKET:-huhansen-www}"
-  WWW_CDN_DOMAIN="${WWW_CDN_DOMAIN:-www.huhansen.cn}"
+  if [ "${TF_STACK:-}" = "qa" ]; then
+    OSS_WWW_BUCKET="${OSS_WWW_BUCKET:-huhansen-www-qa}"
+    WWW_CDN_DOMAIN="${WWW_CDN_DOMAIN:-www-qa.huhansen.com}"
+  else
+    OSS_WWW_BUCKET="${OSS_WWW_BUCKET:-huhansen-www}"
+    WWW_CDN_DOMAIN="${WWW_CDN_DOMAIN:-www.huhansen.cn}"
+  fi
 
   import_if_missing 'alicloud_oss_bucket.www[0]' "$OSS_WWW_BUCKET"
   import_if_missing 'alicloud_oss_bucket_public_access_block.www[0]' "$OSS_WWW_BUCKET"
@@ -490,7 +499,9 @@ if www_site_enabled; then
 
   if [ -n "${WWW_CDN_DOMAIN:-}" ]; then
     import_if_missing 'alicloud_cdn_domain_new.www[0]' "$WWW_CDN_DOMAIN"
-    import_cdn_tls_config "$WWW_CDN_DOMAIN" 'alicloud_cdn_domain_config.www_tls_policy[0]'
+    if [ "${TF_STACK:-}" != "qa" ]; then
+      import_cdn_tls_config "$WWW_CDN_DOMAIN" 'alicloud_cdn_domain_config.www_tls_policy[0]'
+    fi
     import_www_cdn_configs "$WWW_CDN_DOMAIN"
   fi
 fi

@@ -65,7 +65,7 @@ Deploy workflows use fixed values for `OSS_ENDPOINT`, `OSS_WEB_BUCKET`, `FC_REGI
 | **`main`** | Shanghai prod |
 | **Other branches** | QA only |
 
-**Deploy Public Site** and **Deploy www songs API** run on `main` when `public-site/**` or `functions/www-songs/**` change.
+**Deploy Public Site** and **Deploy www songs API** run on `main` for Shanghai prod, and on other branches for QA (`www-qa.huhansen.com`), when `public-site/**` or `functions/www-songs/**` change.
 
 Pull requests against `main` run Terraform **plan** (Shanghai prod) when `terraform/**` changes. CI (typecheck, lint, static build, API build) runs on pull requests and `main`.
 

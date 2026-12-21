@@ -199,6 +199,12 @@ variable "oss_www_bucket" {
   default     = "huhansen-www"
 }
 
+variable "www_songs_function_name" {
+  description = "FC function that serves GET /api/songs on the public site."
+  type        = string
+  default     = "www-songs"
+}
+
 variable "www_cdn_cas_cert_id" {
   description = "CAS CertificateId for www CDN HTTPS. Required for HTTPS on www.huhansen.cn (order via scripts/cdn-ensure-cas-cert.sh)."
   type        = string

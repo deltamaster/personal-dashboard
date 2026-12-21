@@ -27,10 +27,10 @@ Personal dashboard for one user (`huhansen318@hotmail.com`):
 | **Portfolio** | Holdings, NAV, PnL, risk (R1–R5), staleness alerts, redemption |
 | **Travel** | Visits, flights, trains, CDN-served photo gallery |
 | **Movies** | Douban-linked watch log, ratings, director stats |
-| **Songs** | Public playlist (`www.huhansen.cn/songs`), edited on the dashboard |
+| **Songs** | Public playlist (`www.huhansen.cn/songs`, QA `www-qa.huhansen.com/songs`), edited on the dashboard |
 | **Public tools** | Browser-only utilities at `www.huhansen.cn/tools` (X.509 parser, image crop/compress) |
 
-The public personal site (`www.huhansen.cn`) is a separate static origin in `public-site/`. Modules use live OTS data in production. One-off SQLite import scripts remain under `scripts/` (see [TECHNICAL_SPEC.md § Migration](./TECHNICAL_SPEC.md#migration)).
+The public personal site (`www.huhansen.cn`) is a separate static origin in `public-site/`. QA mirrors it at `www-qa.huhansen.com`. Modules use live OTS data in production. One-off SQLite import scripts remain under `scripts/` (see [TECHNICAL_SPEC.md § Migration](./TECHNICAL_SPEC.md#migration)).
 
 ---
 
@@ -43,7 +43,7 @@ The public personal site (`www.huhansen.cn`) is a separate static origin in `pub
 | Cloud | **Alibaba Cloud only** — no Vercel, no AWS |
 | Compute billing | **No hourly/always-on cost** — FC pay-per-invocation; static UI on OSS |
 | Domain | `huhansen.cn` (registered with Alibaba) |
-| Region | Shanghai prod `cn-shanghai` (`pd.huhansen.cn`, ICP); QA `ap-southeast-1` (`pd-qa.huhansen.com`) |
+| Region | Shanghai prod `cn-shanghai` (`pd.huhansen.cn`, ICP); QA `ap-southeast-1` (`pd-qa.huhansen.com`, public site `www-qa.huhansen.com`) |
 | OSS web bucket | **Public read** — static HTML/JS/CSS, visit photos (`travel/images/`), movie posters (`movies/posters/`) |
 | OSS vault bucket | **Private** — FC zip artifacts only; block public access |
 | Auth protocol | OAuth 2.0 Authorization Code — **not** Implicit Flow |
@@ -108,12 +108,14 @@ OSS_VAULT_BUCKET= personal-dashboard-vault
 OSS_WWW_BUCKET= huhansen-www
 WWW_DOMAIN= www.huhansen.cn
 
-# QA (Singapore region, overseas) — dashboard clone only (no www site)
+# QA (Singapore region, overseas) — dashboard clone + public site mirror
 AUTH_URL_QA= https://pd-qa.huhansen.com
 OTS_INSTANCE_QA= pd-dash-qa
 OTS_ENDPOINT_QA= https://pd-dash-qa.ap-southeast-1.ots.aliyuncs.com
 OSS_WEB_BUCKET_QA= pd-web-qa
 OSS_VAULT_BUCKET_QA= pd-vault-qa
+OSS_WWW_BUCKET_QA= huhansen-www-qa
+WWW_DOMAIN_QA= www-qa.huhansen.com
 
 DOMAIN= huhansen.cn
 ALLOWED_USER_EMAIL= huhansen318@hotmail.com
@@ -122,7 +124,7 @@ MICROSOFT_CONSUMER_TENANT_ID= 9188040d-6ce5-4aae-b5-5e4b370a0ae8  # documented M
 
 FC_SERVICE= personal-dashboard
 FC_FUNCTION= api          # QA: api-qa
-FC_FUNCTION_WWW_SONGS= www-songs
+FC_FUNCTION_WWW_SONGS= www-songs  # QA: www-songs-qa
 FC_MIN_INSTANCES= 0       # required — zero idle cost
 ```
 
@@ -146,7 +148,7 @@ https://pd.huhansen.cn                    https://www.huhansen.cn
                             └── OSS personal-dashboard-vault (private FC zips)
 ```
 
-QA uses the same CDN → OSS / FC pattern at `pd-qa.huhansen.com` with `pd-web-qa`, `pd-vault-qa`, `pd-dash-qa`, and FC `api-qa`. The public site and `www-songs` run on Shanghai only.
+QA uses the same CDN → OSS / FC pattern at `pd-qa.huhansen.com` with `pd-web-qa`, `pd-vault-qa`, `pd-dash-qa`, and FC `api-qa`. The public site QA mirror is `www-qa.huhansen.com` → OSS `huhansen-www-qa`, with `/api/songs` → FC `www-songs-qa` reading `pd-dash-qa` table `www_songs`. Cloudflare proxies `pd-qa` and `www-qa`; Aliyun CDN SSL stays off on those QA hostnames.
 
 **Two deploy artifacts** (cannot be one Next.js build):
 
@@ -248,7 +250,7 @@ AGENTS.md
 - [ ] Vault bucket never publicly readable; it stores FC zips
 - [ ] Web bucket holds static assets plus CDN-served visit photos and movie posters
 - [ ] `AUTH_URL` in prod is `https://pd.huhansen.cn` (QA: `https://pd-qa.huhansen.com`), not the FC trigger URL
-- [ ] FC `minInstances` = 0 for `api` / `api-qa` and `www-songs`
+- [ ] FC `minInstances` = 0 for `api` / `api-qa` and `www-songs` / `www-songs-qa`
 - [ ] New infra follows [§ Cost control](./AGENTS.md#cost-control-principles) — no existence/reserved billing without explicit need
 - [ ] Portfolio `updated_at` only changes on valuation edits (see spec § Computed fields)
 - [ ] OTS has **no search indexes** — app uses `GetRange` + client-side filter; indexes incur `#search_index` 预留读能力 with no benefit (see [TECHNICAL_SPEC.md § Query strategy](./TECHNICAL_SPEC.md#query-strategy--no-search-indexes))

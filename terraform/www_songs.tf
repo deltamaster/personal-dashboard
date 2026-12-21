@@ -1,4 +1,4 @@
-# Public song list for www.huhansen.cn/songs.
+# Public song list for the www site (/songs).
 # Static page stays on OSS. GET /api/songs is a separate pay-per-invocation function
 # (min instances 0, no search index) that GetRange-scans OTS table www_songs.
 
@@ -18,7 +18,7 @@ resource "alicloud_oss_bucket_object" "www_songs_code" {
   count = var.create_www_site ? 1 : 0
 
   bucket = alicloud_oss_bucket.vault.bucket
-  key    = "fc/www-songs.zip"
+  key    = "fc/${var.www_songs_function_name}.zip"
   source = data.archive_file.www_songs_bootstrap[0].output_path
 
   lifecycle {
@@ -32,8 +32,8 @@ resource "alicloud_oss_bucket_object" "www_songs_code" {
 resource "alicloud_fcv3_function" "www_songs" {
   count = var.create_www_site ? 1 : 0
 
-  function_name        = "www-songs"
-  description          = "Public song list for www.huhansen.cn/songs"
+  function_name        = var.www_songs_function_name
+  description          = "Public song list for ${var.www_domain}/songs"
   runtime              = "nodejs20"
   handler              = "index.handler"
   memory_size          = 256
@@ -55,7 +55,7 @@ resource "alicloud_fcv3_function" "www_songs" {
     ALIBABA_CLOUD_ACCESS_KEY_ID     = var.runtime_access_key
     ALIBABA_CLOUD_ACCESS_KEY_SECRET = var.runtime_secret_key
     ALIBABA_CLOUD_ROLE_ARN          = var.role_arn
-    ALIBABA_CLOUD_ROLE_SESSION_NAME = "www-songs"
+    ALIBABA_CLOUD_ROLE_SESSION_NAME = var.www_songs_function_name
     ALIBABA_CLOUD_REGION            = var.region
   }
 
