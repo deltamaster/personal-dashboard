@@ -18,7 +18,7 @@
       href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/tools/tools.css?v=2" />
+    <link rel="stylesheet" href="/tools/tools.css?v=3" />
   </head>
   <body data-page="x509">
     <div class="scanlines" aria-hidden="true"></div>
@@ -57,7 +57,7 @@
           <div class="actions">
             <button type="button" id="parse-btn" data-i18n="x509.parse">解析</button>
             <button type="button" id="sample-btn" data-i18n="x509.sample">填入示例</button>
-            <button type="button" id="cert-open" data-i18n="x509.file">打开文件</button>
+            <label class="file-btn" for="cert-file" data-i18n="x509.file">打开文件</label>
             <input id="cert-file" class="file-input" type="file" accept=".pem,.crt,.cer,.der,.txt,application/x-x509-ca-cert,application/pkix-cert" />
           </div>
           <div id="dropzone" class="dropzone" data-i18n="x509.drop">或将 .pem / .crt / .cer / .der 拖到此处</div>
@@ -89,6 +89,6 @@
     <script src="/tools/i18n.js"></script>
     <script src="/tools/tools.js"></script>
     <script src="/tools/x509/x509-parse.js"></script>
-    <script src="/tools/x509/x509.js"></script>
+    <script src="/tools/x509/x509.js?v=3"></script>
   </body>
 </html>

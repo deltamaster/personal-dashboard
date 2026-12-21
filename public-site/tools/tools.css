@@ -304,7 +304,9 @@ button {
   cursor: pointer;
 }
 
-.actions button {
+.actions button,
+.actions .file-btn,
+label.file-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -320,9 +322,12 @@ button {
   letter-spacing: 0.08em;
   padding: 0 0.85rem;
   white-space: nowrap;
+  cursor: pointer;
 }
 
-.actions button:hover {
+.actions button:hover,
+.actions .file-btn:hover,
+label.file-btn:hover {
   color: var(--yellow);
   border-color: var(--yellow);
 }
