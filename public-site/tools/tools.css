@@ -613,6 +613,61 @@ textarea.output {
   border-color: var(--yellow);
 }
 
+.table-wrap {
+  overflow-x: auto;
+}
+
+.subnet-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.subnet-table th,
+.subnet-table td {
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.subnet-table th {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.subnet-table button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2rem;
+  margin: 0;
+  padding: 0 0.65rem;
+  border: 1px solid var(--cyan);
+  background: rgba(0, 240, 255, 0.08);
+  color: var(--cyan);
+  font-size: var(--text-sm);
+  letter-spacing: 0.08em;
+}
+
+.subnet-table button:hover {
+  color: var(--yellow);
+  border-color: var(--yellow);
+}
+
+.qr-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.qr-wrap canvas {
+  background: #fff;
+  image-rendering: pixelated;
+}
+
 .site-footer {
   margin-top: 2rem;
   padding: 1.25rem;
@@ -625,6 +680,11 @@ textarea.output {
 @media (max-width: 640px) {
   .kv {
     grid-template-columns: 1fr;
+  }
+
+  .subnet-table th,
+  .subnet-table td {
+    white-space: normal;
   }
 
   .site-header {

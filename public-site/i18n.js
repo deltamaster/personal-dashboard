@@ -135,6 +135,14 @@ window.SITE_I18N = {
       hashDesc: "MD5 · SHA-1 · SHA-256",
       urlTitle: "URL 编解码",
       urlDesc: "百分号编码 · 表单空格",
+      jsonTitle: "JSON 工具",
+      jsonDesc: "格式化 · 校验 · jq",
+      timeTitle: "时间工具",
+      timeDesc: "时间戳 · ISO · 时区",
+      qrTitle: "二维码生成",
+      qrDesc: "文本 · 链接 · PNG",
+      cidrTitle: "CIDR 子网计算",
+      cidrDesc: "拆分 · 合并 · IPv4",
     },
     contact: {
       wechat: {
@@ -286,6 +294,14 @@ window.SITE_I18N = {
       hashDesc: "MD5 · SHA-1 · SHA-256",
       urlTitle: "URL encode / decode",
       urlDesc: "Percent-encoding · Form spaces",
+      jsonTitle: "JSON toolbox",
+      jsonDesc: "Format · Validate · jq",
+      timeTitle: "Time tools",
+      timeDesc: "Epoch · ISO · Time zone",
+      qrTitle: "QR code generator",
+      qrDesc: "Text · URL · PNG",
+      cidrTitle: "CIDR subnet calculator",
+      cidrDesc: "Split · Join · IPv4",
     },
     contact: {
       wechat: {

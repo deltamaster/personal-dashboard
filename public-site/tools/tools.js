@@ -42,6 +42,18 @@
     if (page === "url") {
       return { title: t.meta.urlTitle, description: t.meta.urlDescription };
     }
+    if (page === "json") {
+      return { title: t.meta.jsonTitle, description: t.meta.jsonDescription };
+    }
+    if (page === "time") {
+      return { title: t.meta.timeTitle, description: t.meta.timeDescription };
+    }
+    if (page === "qr") {
+      return { title: t.meta.qrTitle, description: t.meta.qrDescription };
+    }
+    if (page === "cidr") {
+      return { title: t.meta.cidrTitle, description: t.meta.cidrDescription };
+    }
     return { title: t.meta.hubTitle, description: t.meta.hubDescription };
   }
 
