@@ -287,19 +287,33 @@ textarea {
 }
 
 .actions {
+  align-items: center;
   margin-top: 0.85rem;
 }
 
 button,
-.file-btn {
+.file-btn,
+label.file-btn {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 2.4rem;
+  margin: 0;
   border: 1px solid var(--cyan);
   background: rgba(0, 240, 255, 0.08);
   color: var(--cyan);
   font: inherit;
+  font-size: var(--text-base);
+  line-height: 1.2;
   letter-spacing: 0.08em;
   padding: 0.5rem 0.85rem;
   cursor: pointer;
+}
+
+label.file-btn {
+  position: relative;
 }
 
 button:hover,
@@ -328,6 +342,8 @@ button:disabled {
 
 .file-input {
   position: absolute;
+  left: 0;
+  top: 0;
   width: 1px;
   height: 1px;
   overflow: hidden;

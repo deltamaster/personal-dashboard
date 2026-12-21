@@ -913,6 +913,16 @@ html[lang="zh-CN"] .life-poem-row--closing .life-poem-line--closing {
   padding: 1rem 1.25rem 1.25rem;
 }
 
+.link-grid--pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 600px) {
+  .link-grid--pair {
+    grid-template-columns: 1fr;
+  }
+}
+
 .link-card {
   display: grid;
   gap: 0.35rem;
