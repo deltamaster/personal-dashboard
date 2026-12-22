@@ -68,9 +68,25 @@ variable "fc_execution_role_arn" {
 }
 
 variable "cdn_scope" {
-  description = "CDN acceleration region: domestic (cn, needs ICP), overseas (global excl. mainland), or global."
+  description = "Dashboard CDN acceleration region: domestic (cn, needs ICP), overseas (global excl. mainland), or global."
   type        = string
   default     = "domestic"
+
+  validation {
+    condition     = contains(["domestic", "overseas", "global"], var.cdn_scope)
+    error_message = "cdn_scope must be domestic, overseas, or global."
+  }
+}
+
+variable "www_cdn_scope" {
+  description = "Public-site CDN acceleration region. Empty inherits cdn_scope. Shanghai prod sets global so www.huhansen.cn uses overseas POPs while pd.huhansen.cn stays domestic."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.www_cdn_scope == "" || contains(["domestic", "overseas", "global"], var.www_cdn_scope)
+    error_message = "www_cdn_scope must be empty, domestic, overseas, or global."
+  }
 }
 
 variable "fc_api_origin" {
@@ -110,7 +126,7 @@ variable "cdn_cas_cert_id" {
 }
 
 variable "cas_cert_region" {
-  description = "CAS region for cert_type=cas (China site: cn-hangzhou; international: ap-southeast-1). Empty = auto from cdn_scope."
+  description = "CAS region for cert_type=cas (China site: cn-hangzhou; international: ap-southeast-1). Empty = auto from dashboard cdn_scope."
   type        = string
   default     = ""
 }

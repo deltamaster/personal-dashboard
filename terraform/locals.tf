@@ -7,6 +7,7 @@ locals {
   cas_cert_region = var.cas_cert_region != "" ? var.cas_cert_region : (
     var.cdn_scope == "domestic" ? "cn-hangzhou" : "ap-southeast-1"
   )
+  www_cdn_scope = var.www_cdn_scope != "" ? var.www_cdn_scope : var.cdn_scope
   cas_dns_zone = var.cas_dns_zone != "" ? var.cas_dns_zone : (
     length(regexall("\\.", var.domain)) >= 1 ? join(".", slice(split(".", var.domain), 1, length(split(".", var.domain)))) : var.domain
   )

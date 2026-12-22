@@ -15,7 +15,7 @@ The public site prod origin is `www.huhansen.cn` (Shanghai). QA mirrors it at `w
 
 ## 1. Provision (one-time)
 
-Run **Actions → Terraform → apply** for the target stack. Shanghai requires ICP on `huhansen.cn` before CDN (`cdn_scope = domestic`).
+Run **Actions → Terraform → apply** for the target stack. Shanghai requires ICP on `huhansen.cn` before CDN. Dashboard `pd.huhansen.cn` stays `cdn_scope = domestic`; public site `www.huhansen.cn` uses `www_cdn_scope = global`.
 
 After first apply:
 
