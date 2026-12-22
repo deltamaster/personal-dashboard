@@ -148,7 +148,7 @@ https://pd.huhansen.cn                    https://www.huhansen.cn
                             └── OSS personal-dashboard-vault (private FC zips)
 ```
 
-QA uses the same CDN → OSS / FC pattern at `pd-qa.huhansen.com` with `pd-web-qa`, `pd-vault-qa`, `pd-dash-qa`, and FC `api-qa`. The public site QA mirror is `www-qa.huhansen.com` → OSS `huhansen-www-qa`, with `/api/songs` → FC `www-songs-qa` reading `pd-dash-qa` table `www_songs`. Cloudflare proxies `pd-qa` and `www-qa`; Aliyun CDN SSL stays off on those QA hostnames.
+Shanghai prod CDN scopes differ: `pd.huhansen.cn` is `domestic` (仅中国内地); `www.huhansen.cn` is `global`. QA uses the same CDN → OSS / FC pattern at `pd-qa.huhansen.com` with `pd-web-qa`, `pd-vault-qa`, `pd-dash-qa`, and FC `api-qa`. The public site QA mirror is `www-qa.huhansen.com` → OSS `huhansen-www-qa`, with `/api/songs` → FC `www-songs-qa` reading `pd-dash-qa` table `www_songs`. Cloudflare proxies `pd-qa` and `www-qa`; Aliyun CDN SSL stays off on those QA hostnames. QA CDN scope is `overseas`.
 
 **Two deploy artifacts** (cannot be one Next.js build):
 

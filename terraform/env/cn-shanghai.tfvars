@@ -7,6 +7,7 @@ oss_vault_bucket  = "personal-dashboard-vault"
 domain            = "pd.huhansen.cn"
 auth_url          = "https://pd.huhansen.cn"
 cdn_scope         = "domestic"
+www_cdn_scope     = "global"
 create_cdn_domain = true
 cdn_https_enabled = true
 # CAS InstanceId cas_dv-cn-6tf53j7s700l → CertificateId for CDN cert_type=cas

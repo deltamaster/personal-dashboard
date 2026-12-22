@@ -45,7 +45,7 @@ resource "alicloud_cdn_domain_new" "www" {
 
   domain_name = var.www_domain
   cdn_type    = "web"
-  scope       = var.cdn_scope
+  scope       = local.www_cdn_scope
 
   sources {
     type     = "oss"

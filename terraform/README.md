@@ -18,6 +18,7 @@ Both stacks use the **same** GitHub environment secrets. `auth_url` / `domain` c
 | Stack | Subdomain | CDN scope |
 |---|---|---|
 | Shanghai prod | `pd.huhansen.cn` | `domestic` (ICP required) |
+| Shanghai prod | `www.huhansen.cn` | `global` (ICP required; overseas visitors use nearby POPs) |
 | QA | `pd-qa.huhansen.com`, `www-qa.huhansen.com` | `overseas` (no ICP) |
 
 ## QA stack — full hosted clone (`env/qa.tfvars`)
@@ -121,11 +122,11 @@ Wait ~10 minutes, then re-run **Terraform apply**. After verification succeeds, 
 
 Optional: `terraform/scripts/cdn-ensure-cas-cert.sh` can order a free DV cert locally/CI if you leave `cdn_cas_cert_id` empty — not used in the default Shanghai workflow.
 
-CDN scope: **仅中国内地**. Static origin: `huhansen-web.oss-cn-shanghai.aliyuncs.com`.
+Dashboard CDN scope: **仅中国内地** (`cdn_scope = domestic`). Static origin: `huhansen-web.oss-cn-shanghai.aliyuncs.com`.
 
 ### Public personal site — `www.huhansen.cn` / QA `www-qa.huhansen.com`
 
-Static cyberpunk intro page plus the song list at `/songs/`. Source: `public-site/` → OSS `huhansen-www` → CDN `www.huhansen.cn`. QA mirror: OSS `huhansen-www-qa` → CDN `www-qa.huhansen.com`. `GET /api/songs` on that CDN is a separate FC function `www-songs` / `www-songs-qa` (`minInstances` 0) that reads OTS table `www_songs` (PK `song_id`, no search index). The signed-in dashboard edits that table at `pd.huhansen.cn/songs/` (QA: `pd-qa.huhansen.com/songs/`). Each row stores `tags` as a JSON array; an empty array is public, and `hidden` or `learning` keeps the song off the public page. `scripts/www-songs.mjs` can still import rows. The playlist is not checked into git.
+Static cyberpunk intro page plus the song list at `/songs/`. Source: `public-site/` → OSS `huhansen-www` → CDN `www.huhansen.cn` (`www_cdn_scope = global`). QA mirror: OSS `huhansen-www-qa` → CDN `www-qa.huhansen.com` (`overseas`, inherited from `cdn_scope`). `GET /api/songs` on that CDN is a separate FC function `www-songs` / `www-songs-qa` (`minInstances` 0) that reads OTS table `www_songs` (PK `song_id`, no search index). The signed-in dashboard edits that table at `pd.huhansen.cn/songs/` (QA: `pd-qa.huhansen.com/songs/`). Each row stores `tags` as a JSON array; an empty array is public, and `hidden` or `learning` keeps the song off the public page. `scripts/www-songs.mjs` can still import rows. The playlist is not checked into git.
 
 1. **Terraform apply** (`create_www_site = true` in both stack tfvars) creates bucket + CDN
 2. DNS:
