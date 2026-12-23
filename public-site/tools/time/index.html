@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>时间工具 | 工具箱</title>
-    <meta name="description" content="在浏览器本地关注常用时区，实时对照，并在 Unix 时间戳、ISO 与多个时区之间转换。" />
+    <meta name="description" content="在浏览器本地关注常用时区，实时对照，换算时间，并查看农历、星座、节气与多地节假日。" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.huhansen.cn/tools/time/" />
     <meta name="theme-color" content="#050508" />
@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/tools/tools.css?v=16" />
+    <link rel="stylesheet" href="/tools/tools.css?v=17" />
   </head>
   <body data-page="time">
     <div class="scanlines" aria-hidden="true"></div>
@@ -39,8 +39,27 @@
       <div class="hero-block">
         <p class="kicker" data-i18n="time.kicker">// CLOCK</p>
         <h1 data-i18n="time.title">TIME</h1>
-        <p class="lead" data-i18n="time.lead">关注常用时区，实时对照当前时间，并把任意时刻换算到这些时区。关注列表保存在本机。</p>
+        <p class="lead" data-i18n="time.lead">关注常用时区，实时对照当前时间，并把任意时刻换算到这些时区。也可查看农历、星座、节气、节假日，以及当前时间加减若干秒或天。</p>
       </div>
+      <section class="panel">
+        <div class="panel-header"><h2 data-i18n="time.today">今日历法</h2></div>
+        <div class="panel-body">
+          <p class="hint" data-i18n="time.calendarHint">农历和节气按北京时间计算。星座按本地日期。节假日按各国家或地区的当地日期。</p>
+          <dl class="kv" id="today-calendar"></dl>
+          <div class="table-wrap holiday-wrap">
+            <table class="zone-table" id="today-holidays">
+              <thead>
+                <tr>
+                  <th data-i18n="time.colRegion">国家或地区</th>
+                  <th data-i18n="time.colLocalDate">当地日期</th>
+                  <th data-i18n="time.colHoliday">节假日</th>
+                </tr>
+              </thead>
+              <tbody id="today-holiday-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
       <section class="panel">
         <div class="panel-header"><h2 data-i18n="time.watch">关注的时区</h2></div>
         <div class="panel-body">
@@ -106,6 +125,19 @@
           <p id="result-empty" class="empty" data-i18n="time.empty">转换结果会显示在这里。</p>
           <p id="result-error" class="status-pill is-error" hidden></p>
           <dl class="kv" id="time-result" hidden></dl>
+          <dl class="kv" id="convert-calendar" hidden></dl>
+          <div class="table-wrap holiday-wrap" id="convert-holiday-wrap" hidden>
+            <table class="zone-table">
+              <thead>
+                <tr>
+                  <th data-i18n="time.colRegion">国家或地区</th>
+                  <th data-i18n="time.colLocalDate">当地日期</th>
+                  <th data-i18n="time.colHoliday">节假日</th>
+                </tr>
+              </thead>
+              <tbody id="convert-holiday-body"></tbody>
+            </table>
+          </div>
           <div class="table-wrap" id="convert-wrap" hidden>
             <table class="zone-table">
               <thead>
@@ -120,14 +152,55 @@
           </div>
         </div>
       </section>
+      <section class="panel">
+        <div class="panel-header"><h2 data-i18n="time.offset">时间加减</h2></div>
+        <div class="panel-body">
+          <p class="hint" data-i18n="time.offsetHint">从当前时间，或从上面已转换的时刻，加上或减去若干秒和若干天。</p>
+          <div class="controls">
+            <div class="field">
+              <label for="offset-seconds" data-i18n="time.offsetSeconds">秒数，可为负</label>
+              <input id="offset-seconds" type="number" step="1" value="0" />
+            </div>
+            <div class="field">
+              <label for="offset-days" data-i18n="time.offsetDays">天数，可为负</label>
+              <input id="offset-days" type="number" step="1" value="0" />
+            </div>
+            <div class="field">
+              <label for="offset-base" data-i18n="time.offsetBase">起算时刻</label>
+              <select id="offset-base">
+                <option value="now" data-i18n="time.offsetFromNow">当前时间</option>
+                <option value="converted" data-i18n="time.offsetFromConverted">已转换的时刻</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" id="offset-btn" data-i18n="time.offsetRun">计算</button>
+          </div>
+          <p id="offset-error" class="status-pill is-error" hidden></p>
+          <dl class="kv" id="offset-result" hidden></dl>
+          <div class="table-wrap" id="offset-wrap" hidden>
+            <table class="zone-table">
+              <thead>
+                <tr>
+                  <th data-i18n="time.colZone">时区</th>
+                  <th data-i18n="time.colConverted">换算时间</th>
+                  <th data-i18n="time.weekday">星期</th>
+                </tr>
+              </thead>
+              <tbody id="offset-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </main>
     <footer class="site-footer">
       <p>© <span id="year"></span> Hansen Hu</p>
       <p><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" data-i18n="footer.icp">沪ICP备2026030261号-1</a></p>
     </footer>
-    <script src="/tools/i18n.js?v=6"></script>
+    <script src="/tools/i18n.js?v=7"></script>
     <script src="/tools/tools.js?v=5"></script>
-    <script src="/tools/time/time-logic.js?v=4"></script>
-    <script src="/tools/time/time.js?v=7"></script>
+    <script src="/tools/time/time-logic.js?v=5"></script>
+    <script src="/tools/time/calendar-logic.js?v=1"></script>
+    <script src="/tools/time/time.js?v=8"></script>
   </body>
 </html>

@@ -836,8 +836,24 @@ textarea.output {
   font-weight: 400;
 }
 
-#convert-wrap {
+#convert-wrap,
+#offset-wrap,
+#convert-calendar,
+.holiday-wrap {
   margin-top: 1rem;
+}
+
+.zone-table tr.is-holiday td:last-child {
+  color: var(--yellow);
+}
+
+.zone-table tr.is-workday td:last-child {
+  color: #ff7a9a;
+}
+
+#today-calendar,
+#offset-result {
+  margin-bottom: 0.35rem;
 }
 
 .qr-wrap {
