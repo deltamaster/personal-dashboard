@@ -68,6 +68,20 @@ test("lists official holidays for the requested regions", () => {
   assert.equal(india.find((row) => row.id === "IN").label.includes("Republic Day"), true);
 });
 
+test("labels regional and ethnic holidays", () => {
+  const zhuang = holidaysOnDate(new Date("2026-04-18T04:00:00Z"), "zh").find((row) => row.id === "CN");
+  assert.equal(zhuang.kind, "holiday");
+  assert.match(zhuang.label, /三月三（广西壮族）/);
+  const patriots = holidaysOnDate(new Date("2026-04-20T16:00:00Z"), "en").find((row) => row.id === "US");
+  assert.match(patriots.label, /Patriots' Day \(Massachusetts and Maine\)/);
+  const onam = holidaysOnDate(new Date("2026-08-26T06:00:00Z"), "en").find((row) => row.id === "IN");
+  assert.match(onam.label, /Thiruvonam \(Kerala\)/);
+  const scotland = holidaysOnDate(new Date("2026-11-30T12:00:00Z"), "en").find((row) => row.id === "UK");
+  assert.match(scotland.label, /St Andrew's Day \(Scotland\)/);
+  const pending = holidaysOnDate(new Date("2027-04-09T04:00:00Z"), "zh").find((row) => row.id === "CN");
+  assert.match(pending.label, /三月三（广西壮族，节日当天）/);
+});
+
 test("shows the next holiday when today is not a holiday", () => {
   const rows = holidaysOnDate(new Date("2026-12-23T04:00:00Z"), "zh");
   const china = rows.find((row) => row.id === "CN");

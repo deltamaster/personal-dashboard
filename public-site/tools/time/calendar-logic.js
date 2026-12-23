@@ -539,6 +539,7 @@
         const [y, m, d] = key.split("-").map(Number);
         holiday(map, y, m, d, names[0], names[1], "workday");
       });
+      addChinaRegional(map, year);
       return map;
     }
     holiday(map, year, 1, 1, "元旦", "New Year's Day");
@@ -552,8 +553,103 @@
     const midAutumn = lunarToSolar(year, 8, 15, false);
     if (midAutumn) holiday(map, midAutumn.year, midAutumn.month, midAutumn.day, "中秋节", "Mid-Autumn Festival");
     holiday(map, year, 10, 1, "国庆节", "National Day");
+    addChinaRegional(map, year);
     return map;
   }
+
+  function addChinaRegional(map, year) {
+    holiday(map, year, 3, 8, "妇女节（妇女放假半天）", "International Women's Day (half day for women)");
+    holiday(map, year, 5, 4, "青年节（14周岁以上青年放假半天）", "Youth Day (half day for youths aged 14 and over)");
+    holiday(map, year, 6, 1, "儿童节（不满14周岁的少年儿童放假1天）", "Children's Day (1 day for children under 14)");
+    holiday(map, year, 8, 1, "建军节（现役军人放假半天）", "Army Day (half day for service members)");
+    const listed = CHINA_REGIONAL[year];
+    if (listed) {
+      listed.forEach(([key, zh, en]) => {
+        const [y, m, d] = key.split("-").map(Number);
+        holiday(map, y, m, d, zh, en);
+      });
+    }
+    if (!CHINA_REGIONAL_GUANGXI[year]) {
+      const festival = lunarToSolar(year, 3, 3, false);
+      if (festival) holiday(map, festival.year, festival.month, festival.day, "三月三（广西壮族，节日当天）", "San Yue San (Guangxi Zhuang, festival day)");
+    }
+  }
+
+  const CHINA_REGIONAL_GUANGXI = { 2025: true, 2026: true };
+
+  const CHINA_REGIONAL = {
+    2025: [
+      ["2025-01-23", "州庆（云南西双版纳）", "Prefecture anniversary (Xishuangbanna, Yunnan)"],
+      ["2025-01-24", "州庆（云南西双版纳）", "Prefecture anniversary (Xishuangbanna, Yunnan)"],
+      ["2025-02-27", "藏历新年（西藏）", "Tibetan New Year (Tibet)"],
+      ["2025-02-28", "藏历新年（西藏）", "Tibetan New Year (Tibet)"],
+      ["2025-03-01", "藏历新年（西藏）", "Tibetan New Year (Tibet)"],
+      ["2025-03-02", "藏历新年（西藏）", "Tibetan New Year (Tibet)"],
+      ["2025-03-03", "藏历新年（西藏）", "Tibetan New Year (Tibet)"],
+      ["2025-03-04", "藏历新年（西藏）", "Tibetan New Year (Tibet)"],
+      ["2025-03-29", "肉孜节（新疆）", "Roza Festival (Xinjiang)"],
+      ["2025-03-30", "肉孜节（新疆）", "Roza Festival (Xinjiang)"],
+      ["2025-03-31", "肉孜节（新疆）", "Roza Festival (Xinjiang)"],
+      ["2025-03-31", "开斋节（宁夏）", "Eid al-Fitr (Ningxia)"],
+      ["2025-03-31", "三月三（广西壮族）", "San Yue San (Guangxi Zhuang)"],
+      ["2025-04-01", "开斋节（宁夏）", "Eid al-Fitr (Ningxia)"],
+      ["2025-04-01", "三月三（广西壮族）", "San Yue San (Guangxi Zhuang)"],
+      ["2025-04-14", "泼水节（云南西双版纳）", "Water-Splashing Festival (Xishuangbanna, Yunnan)"],
+      ["2025-04-15", "泼水节（云南西双版纳）", "Water-Splashing Festival (Xishuangbanna, Yunnan)"],
+      ["2025-04-16", "泼水节（云南西双版纳）", "Water-Splashing Festival (Xishuangbanna, Yunnan)"],
+      ["2025-06-06", "古尔邦节（新疆）", "Corban Festival (Xinjiang)"],
+      ["2025-06-07", "古尔邦节（新疆）", "Corban Festival (Xinjiang)"],
+      ["2025-06-08", "古尔邦节（新疆）", "Corban Festival (Xinjiang)"],
+      ["2025-06-09", "古尔邦节（新疆）", "Corban Festival (Xinjiang)"],
+      ["2025-06-10", "古尔邦节（新疆）", "Corban Festival (Xinjiang)"],
+      ["2025-06-06", "古尔邦节（宁夏）", "Corban Festival (Ningxia)"],
+      ["2025-08-25", "雪顿节（拉萨）", "Shoton Festival (Lhasa)"],
+    ],
+    2026: [
+      ["2026-01-22", "州庆（云南西双版纳）", "Prefecture anniversary (Xishuangbanna, Yunnan)"],
+      ["2026-01-23", "州庆（云南西双版纳）", "Prefecture anniversary (Xishuangbanna, Yunnan)"],
+      ["2026-02-18", "藏历新年（西藏）", "Tibetan New Year (Tibet)"],
+      ["2026-02-24", "藏历新年（西藏）", "Tibetan New Year (Tibet)"],
+      ["2026-02-25", "藏历新年（西藏）", "Tibetan New Year (Tibet)"],
+      ["2026-02-26", "藏历新年（西藏）", "Tibetan New Year (Tibet)"],
+      ["2026-02-25", "阔时节（云南德宏，傈僳族）", "Kuoshi Festival (Dehong, Yunnan, Lisu)"],
+      ["2026-02-26", "阔时节（云南德宏，傈僳族）", "Kuoshi Festival (Dehong, Yunnan, Lisu)"],
+      ["2026-03-02", "目瑙纵歌节（云南德宏）", "Munao Zongge Festival (Dehong, Yunnan)"],
+      ["2026-03-03", "目瑙纵歌节（云南德宏）", "Munao Zongge Festival (Dehong, Yunnan)"],
+      ["2026-03-19", "阿露窝罗节（云南德宏，阿昌族）", "Aluwoluo Festival (Dehong, Yunnan, Achang)"],
+      ["2026-03-20", "阿露窝罗节（云南德宏，阿昌族）", "Aluwoluo Festival (Dehong, Yunnan, Achang)"],
+      ["2026-03-20", "肉孜节（新疆）", "Roza Festival (Xinjiang)"],
+      ["2026-03-21", "肉孜节（新疆）", "Roza Festival (Xinjiang)"],
+      ["2026-03-21", "开斋节（宁夏）", "Eid al-Fitr (Ningxia)"],
+      ["2026-03-22", "肉孜节（新疆）", "Roza Festival (Xinjiang)"],
+      ["2026-04-13", "泼水节（云南西双版纳、德宏）", "Water-Splashing Festival (Xishuangbanna and Dehong, Yunnan)"],
+      ["2026-04-14", "泼水节（云南西双版纳、德宏）", "Water-Splashing Festival (Xishuangbanna and Dehong, Yunnan)"],
+      ["2026-04-15", "泼水节（云南西双版纳）", "Water-Splashing Festival (Xishuangbanna, Yunnan)"],
+      ["2026-04-17", "三月三（广西壮族）", "San Yue San (Guangxi Zhuang)"],
+      ["2026-04-18", "三月三（广西壮族）", "San Yue San (Guangxi Zhuang)"],
+      ["2026-04-19", "三月三（广西壮族）", "San Yue San (Guangxi Zhuang)"],
+      ["2026-04-20", "三月三（广西壮族）", "San Yue San (Guangxi Zhuang)"],
+      ["2026-05-27", "古尔邦节（新疆、宁夏）", "Corban Festival (Xinjiang and Ningxia)"],
+      ["2026-05-28", "古尔邦节（新疆、宁夏）", "Corban Festival (Xinjiang and Ningxia)"],
+      ["2026-05-29", "古尔邦节（新疆）", "Corban Festival (Xinjiang)"],
+      ["2026-05-30", "古尔邦节（新疆）", "Corban Festival (Xinjiang)"],
+      ["2026-05-31", "古尔邦节（新疆）", "Corban Festival (Xinjiang)"],
+      ["2026-07-23", "州庆（云南德宏）", "Prefecture anniversary (Dehong, Yunnan)"],
+      ["2026-07-24", "州庆（云南德宏）", "Prefecture anniversary (Dehong, Yunnan)"],
+      ["2026-08-14", "雪顿节（拉萨）", "Shoton Festival (Lhasa)"],
+    ],
+    2027: [
+      ["2027-01-25", "州庆（云南西双版纳）", "Prefecture anniversary (Xishuangbanna, Yunnan)"],
+      ["2027-01-26", "州庆（云南西双版纳）", "Prefecture anniversary (Xishuangbanna, Yunnan)"],
+      ["2027-03-10", "开斋节（宁夏）", "Eid al-Fitr (Ningxia)"],
+      ["2027-03-11", "开斋节（宁夏）", "Eid al-Fitr (Ningxia)"],
+      ["2027-04-13", "泼水节（云南西双版纳）", "Water-Splashing Festival (Xishuangbanna, Yunnan)"],
+      ["2027-04-14", "泼水节（云南西双版纳）", "Water-Splashing Festival (Xishuangbanna, Yunnan)"],
+      ["2027-04-15", "泼水节（云南西双版纳）", "Water-Splashing Festival (Xishuangbanna, Yunnan)"],
+      ["2027-05-17", "古尔邦节（宁夏）", "Corban Festival (Ningxia)"],
+      ["2027-05-18", "古尔邦节（宁夏）", "Corban Festival (Ningxia)"],
+    ],
+  };
 
   function usHolidays(year) {
     const map = {};
@@ -581,7 +677,50 @@
     addObserved(12, 25, "圣诞节", "Christmas Day");
     const nextNewYear = observedUs(year + 1, 1, 1);
     if (nextNewYear.year === year) holiday(map, nextNewYear.year, nextNewYear.month, nextNewYear.day, "元旦（补假）", "New Year's Day (observed)");
+    addUsRegional(map, year);
     return map;
+  }
+
+  function observedFixed(year, month, day) {
+    const weekday = weekdayIndex(year, month, day);
+    if (weekday === 6) return addDays(year, month, day, -1);
+    if (weekday === 0) return addDays(year, month, day, 1);
+    return { year, month, day };
+  }
+
+  function addUsRegional(map, year) {
+    const patriots = nthWeekday(year, 4, 1, 3);
+    holiday(map, patriots.year, patriots.month, patriots.day, "爱国者日（马萨诸塞、缅因）", "Patriots' Day (Massachusetts and Maine)");
+    const seward = lastWeekday(year, 3, 1);
+    holiday(map, seward.year, seward.month, seward.day, "苏厄德日（阿拉斯加）", "Seward's Day (Alaska)");
+    const alaska = observedFixed(year, 10, 18);
+    holiday(map, alaska.year, alaska.month, alaska.day, "阿拉斯加日（阿拉斯加）", "Alaska Day (Alaska)");
+    const pioneer = observedFixed(year, 7, 24);
+    holiday(map, pioneer.year, pioneer.month, pioneer.day, "先锋日（犹他）", "Pioneer Day (Utah)");
+    const kuhio = observedFixed(year, 3, 26);
+    holiday(map, kuhio.year, kuhio.month, kuhio.day, "库希奥王子日（夏威夷）", "Prince Kuhio Day (Hawaii)");
+    const kamehameha = observedFixed(year, 6, 11);
+    holiday(map, kamehameha.year, kamehameha.month, kamehameha.day, "卡美哈梅哈国王日（夏威夷）", "King Kamehameha Day (Hawaii)");
+    const statehood = nthWeekday(year, 8, 5, 3);
+    holiday(map, statehood.year, statehood.month, statehood.day, "建州日（夏威夷）", "Statehood Day (Hawaii)");
+    const easter = easterSunday(year);
+    const goodFriday = addDays(easter.year, easter.month, easter.day, -2);
+    holiday(map, goodFriday.year, goodFriday.month, goodFriday.day, "耶稣受难日（夏威夷、犹他）", "Good Friday (Hawaii and Utah)");
+    const lincoln = observedFixed(year, 2, 12);
+    holiday(map, lincoln.year, lincoln.month, lincoln.day, "林肯日（加利福尼亚）", "Lincoln Day (California)");
+    const farmworkers = observedFixed(year, 3, 31);
+    if (year >= 2026) holiday(map, farmworkers.year, farmworkers.month, farmworkers.day, "农场工人日（加利福尼亚）", "Farmworkers Day (California)");
+    else holiday(map, farmworkers.year, farmworkers.month, farmworkers.day, "塞萨尔·查韦斯日（加利福尼亚）", "Cesar Chavez Day (California)");
+    const admission = observedFixed(year, 9, 9);
+    holiday(map, admission.year, admission.month, admission.day, "加入联邦日（加利福尼亚）", "Admission Day (California)");
+    const nativeAmerican = nthWeekday(year, 9, 5, 4);
+    holiday(map, nativeAmerican.year, nativeAmerican.month, nativeAmerican.day, "美洲原住民日（加利福尼亚）", "Native American Day (California)");
+    const evacuation = observedFixed(year, 3, 17);
+    holiday(map, evacuation.year, evacuation.month, evacuation.day, "撤离日（马萨诸塞萨福克县）", "Evacuation Day (Suffolk County, Massachusetts)");
+    const bunker = observedFixed(year, 6, 17);
+    holiday(map, bunker.year, bunker.month, bunker.day, "邦克山日（马萨诸塞萨福克县）", "Bunker Hill Day (Suffolk County, Massachusetts)");
+    const indigenous = nthWeekday(year, 10, 1, 2);
+    holiday(map, indigenous.year, indigenous.month, indigenous.day, "原住民日（缅因）", "Indigenous Peoples' Day (Maine)");
   }
 
   function ukHolidays(year) {
@@ -596,12 +735,23 @@
     const goodFriday = addDays(easter.year, easter.month, easter.day, -2);
     const easterMonday = addDays(easter.year, easter.month, easter.day, 1);
     add(goodFriday, "耶稣受难日", "Good Friday");
-    add(easterMonday, "复活节星期一", "Easter Monday");
+    add(easterMonday, "复活节星期一（英格兰、威尔士、北爱尔兰）", "Easter Monday (England, Wales and Northern Ireland)");
     add(nthWeekday(year, 5, 1, 1), "五月初银行假日", "Early May bank holiday");
     add(lastWeekday(year, 5, 1), "春季银行假日", "Spring bank holiday");
-    add(lastWeekday(year, 8, 1), "夏季银行假日", "Summer bank holiday");
+    add(lastWeekday(year, 8, 1), "夏季银行假日（英格兰、威尔士、北爱尔兰）", "Summer bank holiday (England, Wales and Northern Ireland)");
     add(observedUk(year, 12, 25, taken), "圣诞节", "Christmas Day");
     add(observedUk(year, 12, 26, taken), "节礼日", "Boxing Day");
+    const scotlandNewYear = observedUk(year, 1, 2, new Set());
+    holiday(map, scotlandNewYear.year, scotlandNewYear.month, scotlandNewYear.day, "1月2日（苏格兰）", "2 January (Scotland)");
+    const scotlandSummer = nthWeekday(year, 8, 1, 1);
+    holiday(map, scotlandSummer.year, scotlandSummer.month, scotlandSummer.day, "夏季银行假日（苏格兰）", "Summer bank holiday (Scotland)");
+    const andrew = observedUk(year, 11, 30, new Set());
+    holiday(map, andrew.year, andrew.month, andrew.day, "圣安德鲁日（苏格兰）", "St Andrew's Day (Scotland)");
+    const patrick = observedUk(year, 3, 17, new Set());
+    holiday(map, patrick.year, patrick.month, patrick.day, "圣帕特里克日（北爱尔兰）", "St Patrick's Day (Northern Ireland)");
+    const boyne = observedUk(year, 7, 12, new Set());
+    holiday(map, boyne.year, boyne.month, boyne.day, "博因河战役纪念日（北爱尔兰）", "Battle of the Boyne (Northern Ireland)");
+    if (year === 2026) holiday(map, 2026, 6, 15, "世界杯银行假日（苏格兰）", "World Cup bank holiday (Scotland)");
     return map;
   }
 
@@ -671,6 +821,7 @@
         const [y, m, d] = key.split("-").map(Number);
         holiday(map, y, m, d, zh, en);
       });
+      addIndiaRegional(map, year);
       return map;
     }
     holiday(map, year, 1, 26, "共和国日", "Republic Day");
@@ -680,7 +831,55 @@
     holiday(map, year, 8, 15, "独立日", "Independence Day");
     holiday(map, year, 10, 2, "甘地诞辰", "Gandhi Jayanti");
     holiday(map, year, 12, 25, "圣诞节", "Christmas Day");
+    addIndiaRegional(map, year);
     return map;
+  }
+
+  const INDIA_REGIONAL = {
+    2026: [
+      ["2026-01-15", "庞格尔节（泰米尔纳德）", "Pongal (Tamil Nadu)"],
+      ["2026-01-16", "蒂鲁瓦卢瓦日（泰米尔纳德）", "Thiruvalluvar Day (Tamil Nadu)"],
+      ["2026-01-17", "农民节（泰米尔纳德）", "Uzhavar Thirunal (Tamil Nadu)"],
+      ["2026-04-14", "泰米尔新年（泰米尔纳德）", "Tamil New Year (Tamil Nadu)"],
+      ["2026-01-15", "马卡尔桑克兰蒂（卡纳塔克）", "Makara Sankranti (Karnataka)"],
+      ["2026-03-19", "乌加迪（卡纳塔克）", "Ugadi (Karnataka)"],
+      ["2026-08-25", "欧南节（喀拉拉）", "Onam (Kerala)"],
+      ["2026-08-26", "欧南节（喀拉拉）", "Thiruvonam (Kerala)"],
+      ["2026-08-27", "欧南节（喀拉拉）", "Third Onam (Kerala)"],
+      ["2026-08-28", "欧南节（喀拉拉）", "Fourth Onam (Kerala)"],
+      ["2026-01-14", "马格比呼节（阿萨姆）", "Magh Bihu (Assam)"],
+      ["2026-01-15", "马格比呼节（阿萨姆）", "Magh Bihu (Assam)"],
+      ["2026-04-14", "博哈格比呼节（阿萨姆）", "Bohag Bihu (Assam)"],
+      ["2026-04-15", "博哈格比呼节（阿萨姆）", "Bohag Bihu (Assam)"],
+      ["2026-04-16", "博哈格比呼节（阿萨姆）", "Bohag Bihu (Assam)"],
+      ["2026-10-18", "卡蒂比呼节 / 杜尔加普迦（阿萨姆）", "Kati Bihu and Durga Puja (Assam)"],
+      ["2026-10-19", "杜尔加普迦（阿萨姆、西孟加拉）", "Durga Puja (Assam and West Bengal)"],
+      ["2026-10-20", "杜尔加普迦（阿萨姆、西孟加拉）", "Durga Puja (Assam and West Bengal)"],
+      ["2026-10-21", "杜尔加普迦（阿萨姆、西孟加拉）", "Durga Puja (Assam and West Bengal)"],
+      ["2026-04-15", "孟加拉新年（西孟加拉）", "Bengali New Year (West Bengal)"],
+      ["2026-10-15", "杜尔加普迦（西孟加拉）", "Durga Puja (West Bengal)"],
+      ["2026-10-16", "杜尔加普迦（西孟加拉）", "Durga Puja (West Bengal)"],
+      ["2026-10-17", "杜尔加普迦（西孟加拉）", "Durga Puja (West Bengal)"],
+      ["2026-10-22", "杜尔加普迦（西孟加拉）", "Durga Puja (West Bengal)"],
+      ["2026-10-23", "杜尔加普迦（西孟加拉）", "Durga Puja (West Bengal)"],
+    ],
+    2027: [
+      ["2027-01-15", "庞格尔节（泰米尔纳德）", "Pongal (Tamil Nadu)"],
+      ["2027-01-16", "蒂鲁瓦卢瓦日（泰米尔纳德）", "Thiruvalluvar Day (Tamil Nadu)"],
+      ["2027-01-17", "农民节（泰米尔纳德）", "Uzhavar Thirunal (Tamil Nadu)"],
+      ["2027-04-14", "泰米尔新年（泰米尔纳德）", "Tamil New Year (Tamil Nadu)"],
+      ["2027-09-11", "欧南节（喀拉拉）", "First Onam (Kerala)"],
+      ["2027-09-12", "欧南节（喀拉拉）", "Thiruvonam (Kerala)"],
+      ["2027-09-13", "欧南节（喀拉拉）", "Third Onam (Kerala)"],
+      ["2027-09-14", "欧南节（喀拉拉）", "Fourth Onam (Kerala)"],
+    ],
+  };
+
+  function addIndiaRegional(map, year) {
+    (INDIA_REGIONAL[year] || []).forEach(([key, zh, en]) => {
+      const [y, m, d] = key.split("-").map(Number);
+      holiday(map, y, m, d, zh, en);
+    });
   }
 
   function japanEquinox(year, spring) {
@@ -884,8 +1083,8 @@
         names,
         label:
           lang === "zh"
-            ? `下一个：${names.join("、")}<br>${key}`
-            : `Next: ${names.join(", ")}<br>${key}`,
+            ? `下一个：${names.join("<br>")}<br>${key}`
+            : `Next: ${names.join("<br>")}<br>${key}`,
       };
     }
     return null;
@@ -903,7 +1102,7 @@
           date: local.key,
           names,
           kind: "holiday",
-          label: names.join(lang === "zh" ? "、" : ", "),
+          label: names.join("<br>"),
         };
       }
       const upcoming = nextHoliday(region.id, local, lang);
