@@ -59,19 +59,19 @@
     { key: "dongzhi", zh: "冬至", en: "Winter Solstice", longitude: 270 },
   ];
   const WESTERN_SIGNS = [
-    { key: "capricorn", zh: "摩羯座", en: "Capricorn", from: [12, 22] },
-    { key: "aquarius", zh: "水瓶座", en: "Aquarius", from: [1, 20] },
-    { key: "pisces", zh: "双鱼座", en: "Pisces", from: [2, 19] },
-    { key: "aries", zh: "白羊座", en: "Aries", from: [3, 21] },
-    { key: "taurus", zh: "金牛座", en: "Taurus", from: [4, 20] },
-    { key: "gemini", zh: "双子座", en: "Gemini", from: [5, 21] },
-    { key: "cancer", zh: "巨蟹座", en: "Cancer", from: [6, 22] },
-    { key: "leo", zh: "狮子座", en: "Leo", from: [7, 23] },
-    { key: "virgo", zh: "处女座", en: "Virgo", from: [8, 23] },
-    { key: "libra", zh: "天秤座", en: "Libra", from: [9, 23] },
-    { key: "scorpio", zh: "天蝎座", en: "Scorpio", from: [10, 24] },
-    { key: "sagittarius", zh: "射手座", en: "Sagittarius", from: [11, 22] },
-    { key: "capricorn", zh: "摩羯座", en: "Capricorn", from: [12, 22] },
+    { key: "capricorn", zh: "摩羯座", en: "Capricorn", emoji: "♑", from: [12, 22] },
+    { key: "aquarius", zh: "水瓶座", en: "Aquarius", emoji: "♒", from: [1, 20] },
+    { key: "pisces", zh: "双鱼座", en: "Pisces", emoji: "♓", from: [2, 19] },
+    { key: "aries", zh: "白羊座", en: "Aries", emoji: "♈", from: [3, 21] },
+    { key: "taurus", zh: "金牛座", en: "Taurus", emoji: "♉", from: [4, 20] },
+    { key: "gemini", zh: "双子座", en: "Gemini", emoji: "♊", from: [5, 21] },
+    { key: "cancer", zh: "巨蟹座", en: "Cancer", emoji: "♋", from: [6, 22] },
+    { key: "leo", zh: "狮子座", en: "Leo", emoji: "♌", from: [7, 23] },
+    { key: "virgo", zh: "处女座", en: "Virgo", emoji: "♍", from: [8, 23] },
+    { key: "libra", zh: "天秤座", en: "Libra", emoji: "♎", from: [9, 23] },
+    { key: "scorpio", zh: "天蝎座", en: "Scorpio", emoji: "♏", from: [10, 24] },
+    { key: "sagittarius", zh: "射手座", en: "Sagittarius", emoji: "♐", from: [11, 22] },
+    { key: "capricorn", zh: "摩羯座", en: "Capricorn", emoji: "♑", from: [12, 22] },
   ];
   const REGIONS = [
     { id: "CN", zone: "Asia/Shanghai", zh: "中国大陆", en: "Mainland China" },
@@ -867,18 +867,54 @@
     return holidayCache[cacheKey];
   }
 
+  function holidayItems(regionId, year, key) {
+    return (holidaysFor(regionId, year)[key] || []).filter((item) => item.kind !== "workday" && item.kind !== "observance");
+  }
+
+  function nextHoliday(regionId, local, lang) {
+    let cursor = { year: local.year, month: local.month, day: local.day };
+    for (let i = 0; i < 400; i += 1) {
+      cursor = addDays(cursor.year, cursor.month, cursor.day, 1);
+      const key = ymdKey(cursor.year, cursor.month, cursor.day);
+      const items = holidayItems(regionId, cursor.year, key);
+      if (!items.length) continue;
+      const names = items.map((item) => (lang === "zh" ? item.zh : item.en));
+      return {
+        date: key,
+        names,
+        label:
+          lang === "zh"
+            ? `下一个：${names.join("、")}<br>${key}`
+            : `Next: ${names.join(", ")}<br>${key}`,
+      };
+    }
+    return null;
+  }
+
   function holidaysOnDate(date, lang) {
     return REGIONS.map((region) => {
       const local = zonedYmd(date, region.zone);
-      const items = holidaysFor(region.id, local.year)[local.key] || [];
+      const items = holidayItems(region.id, local.year, local.key);
       const names = items.map((item) => (lang === "zh" ? item.zh : item.en));
+      if (names.length) {
+        return {
+          id: region.id,
+          region: lang === "zh" ? region.zh : region.en,
+          date: local.key,
+          names,
+          kind: "holiday",
+          label: names.join(lang === "zh" ? "、" : ", "),
+        };
+      }
+      const upcoming = nextHoliday(region.id, local, lang);
       return {
         id: region.id,
         region: lang === "zh" ? region.zh : region.en,
         date: local.key,
-        names,
-        kind: items.some((item) => item.kind === "workday") ? "workday" : items.length ? "holiday" : "none",
-        label: names.length ? names.join(lang === "zh" ? "、" : ", ") : lang === "zh" ? "无" : "None",
+        names: upcoming ? upcoming.names : [],
+        nextDate: upcoming ? upcoming.date : "",
+        kind: upcoming ? "next" : "none",
+        label: upcoming ? upcoming.label : lang === "zh" ? "无" : "None",
       };
     });
   }
@@ -894,7 +930,7 @@
       chinaDate: china.key,
       lunar,
       lunarText: formatLunar(lunar, lang),
-      zodiac: lang === "zh" ? sign.zh : sign.en,
+      zodiac: `${sign.emoji} ${lang === "zh" ? sign.zh : sign.en}`,
       solarTerm: solar.label,
       solar,
       holidays: holidaysOnDate(date, lang),

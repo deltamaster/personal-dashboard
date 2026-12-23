@@ -844,11 +844,33 @@ textarea.output {
 }
 
 .zone-table tr.is-holiday td:last-child {
+  color: #3dff9a;
+}
+
+.zone-table tr.is-next-holiday td:last-child {
   color: var(--yellow);
 }
 
-.zone-table tr.is-workday td:last-child {
-  color: #ff7a9a;
+.holiday-table td,
+.holiday-table th {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.holiday-table td:nth-child(2) {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .holiday-table th:nth-child(1),
+  .holiday-table td:nth-child(1) {
+    width: 28%;
+  }
+
+  .holiday-table th:nth-child(2),
+  .holiday-table td:nth-child(2) {
+    width: 30%;
+  }
 }
 
 #today-calendar,

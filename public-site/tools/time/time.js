@@ -201,7 +201,7 @@
     target.innerHTML = holidays
       .map(
         (row) =>
-          `<tr class="${row.kind === "workday" ? "is-workday" : row.kind === "holiday" ? "is-holiday" : ""}"><td>${row.region}</td><td class="mono">${row.date}</td><td>${row.label}</td></tr>`
+          `<tr class="${row.kind === "holiday" ? "is-holiday" : row.kind === "next" ? "is-next-holiday" : ""}"><td>${row.region}</td><td class="mono">${row.date}</td><td>${row.label}</td></tr>`
       )
       .join("");
   }

@@ -23,6 +23,7 @@ test("converts known Chinese New Year and festival dates", () => {
 
 test("maps western zodiac signs on cusp dates", () => {
   assert.equal(westernZodiac(12, 23).en, "Capricorn");
+  assert.equal(westernZodiac(12, 23).emoji, "♑");
   assert.equal(westernZodiac(1, 19).en, "Capricorn");
   assert.equal(westernZodiac(1, 20).en, "Aquarius");
   assert.equal(westernZodiac(3, 21).en, "Aries");
@@ -67,6 +68,21 @@ test("lists official holidays for the requested regions", () => {
   assert.equal(india.find((row) => row.id === "IN").label.includes("Republic Day"), true);
 });
 
+test("shows the next holiday when today is not a holiday", () => {
+  const rows = holidaysOnDate(new Date("2026-12-23T04:00:00Z"), "zh");
+  const china = rows.find((row) => row.id === "CN");
+  assert.equal(china.kind, "next");
+  assert.equal(china.nextDate, "2027-01-01");
+  assert.match(china.label, /下一个：元旦/);
+  assert.match(china.label, /2027-01-01/);
+  const uk = rows.find((row) => row.id === "UK");
+  assert.equal(uk.kind, "next");
+  assert.equal(uk.nextDate, "2026-12-25");
+  const nationalDay = holidaysOnDate(new Date("2026-10-01T04:00:00Z"), "zh").find((row) => row.id === "CN");
+  assert.equal(nationalDay.kind, "holiday");
+  assert.match(nationalDay.label, /国庆节/);
+});
+
 test("shifts an instant by signed seconds and calendar days", () => {
   const start = new Date("2026-12-23T00:00:00Z");
   const later = shiftInstant(start, 90, 2, "UTC");
@@ -78,7 +94,7 @@ test("shifts an instant by signed seconds and calendar days", () => {
 test("describes lunar date, zodiac, solar term, and holidays together", () => {
   const info = describeCalendar(new Date("2026-12-23T04:00:00Z"), "zh", "Asia/Shanghai");
   assert.equal(info.localDate, "2026-12-23");
-  assert.equal(info.zodiac, "摩羯座");
+  assert.equal(info.zodiac, "♑ 摩羯座");
   assert.match(info.lunarText, /年/);
   assert.match(info.solarTerm, /小寒/);
   assert.equal(info.holidays.length, 7);
