@@ -1449,11 +1449,69 @@ button.link-card-trigger {
   }
 }
 
+/* Scroll reveal: hide until the element enters the viewport, then keep it visible. */
+html.js-reveal .main-content .panel,
+html.js-reveal .timeline-item,
+html.js-reveal .skill-card,
+html.js-reveal .link-card,
+html.js-reveal .life-poem,
+html.js-reveal .life-stat,
+html.js-reveal .site-footer,
+html.js-reveal .reveal {
+  opacity: 0;
+  transform: translate3d(0, 1.35rem, 0);
+}
+
+html.js-reveal .reveal {
+  transition:
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+html.js-reveal .main-content .panel.is-revealed,
+html.js-reveal .timeline-item.is-revealed,
+html.js-reveal .skill-card.is-revealed,
+html.js-reveal .link-card.is-revealed,
+html.js-reveal .life-poem.is-revealed,
+html.js-reveal .life-stat.is-revealed,
+html.js-reveal .site-footer.is-revealed,
+html.js-reveal .reveal.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+html.js-reveal .link-card.reveal.is-revealed {
+  transition:
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+  transition-delay: var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), 0ms, 0ms;
+}
+
+html.js-reveal .link-card.reveal.is-revealed:hover {
+  transform: translateY(-2px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  html.js-reveal .main-content .panel,
+  html.js-reveal .timeline-item,
+  html.js-reveal .skill-card,
+  html.js-reveal .link-card,
+  html.js-reveal .life-poem,
+  html.js-reveal .life-stat,
+  html.js-reveal .site-footer,
+  html.js-reveal .reveal,
+  html.js-reveal .reveal.is-revealed {
+    opacity: 1;
+    transform: none;
   }
 }
