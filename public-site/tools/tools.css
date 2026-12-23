@@ -836,8 +836,46 @@ textarea.output {
   font-weight: 400;
 }
 
-#convert-wrap {
+#convert-wrap,
+#offset-wrap,
+#convert-calendar,
+.holiday-wrap {
   margin-top: 1rem;
+}
+
+.zone-table tr.is-holiday td:last-child {
+  color: #3dff9a;
+}
+
+.zone-table tr.is-next-holiday td:last-child {
+  color: var(--yellow);
+}
+
+.holiday-table td,
+.holiday-table th {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.holiday-table td:nth-child(2) {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .holiday-table th:nth-child(1),
+  .holiday-table td:nth-child(1) {
+    width: 28%;
+  }
+
+  .holiday-table th:nth-child(2),
+  .holiday-table td:nth-child(2) {
+    width: 30%;
+  }
+}
+
+#today-calendar,
+#offset-result {
+  margin-bottom: 0.35rem;
 }
 
 .qr-wrap {

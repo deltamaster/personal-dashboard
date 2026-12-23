@@ -7,6 +7,18 @@
   const liveBody = document.getElementById("live-body");
   const convertBody = document.getElementById("convert-body");
   const convertWrap = document.getElementById("convert-wrap");
+  const convertCalendar = document.getElementById("convert-calendar");
+  const convertHolidayBody = document.getElementById("convert-holiday-body");
+  const convertHolidayWrap = document.getElementById("convert-holiday-wrap");
+  const todayCalendar = document.getElementById("today-calendar");
+  const todayHolidayBody = document.getElementById("today-holiday-body");
+  const offsetSeconds = document.getElementById("offset-seconds");
+  const offsetDays = document.getElementById("offset-days");
+  const offsetBase = document.getElementById("offset-base");
+  const offsetError = document.getElementById("offset-error");
+  const offsetResult = document.getElementById("offset-result");
+  const offsetBody = document.getElementById("offset-body");
+  const offsetWrap = document.getElementById("offset-wrap");
   const emptyEl = document.getElementById("result-empty");
   const errorEl = document.getElementById("result-error");
   const resultEl = document.getElementById("time-result");
@@ -181,8 +193,37 @@
       .join("");
   }
 
+  function calendarLang() {
+    return window.ToolsPage.getLang() === "zh" ? "zh" : "en";
+  }
+
+  function renderHolidayRows(target, holidays) {
+    target.innerHTML = holidays
+      .map(
+        (row) =>
+          `<tr class="${row.kind === "holiday" ? "is-holiday" : row.kind === "next" ? "is-next-holiday" : ""}"><td>${row.region}</td><td class="mono">${row.date}</td><td>${row.label}</td></tr>`
+      )
+      .join("");
+  }
+
+  function renderCalendar(target, date) {
+    const copy = t();
+    const info = window.TimeCalendarLogic.describeCalendar(date, calendarLang(), localZone);
+    const rows = [
+      [copy.gregorian, info.localDate],
+      [copy.lunar, info.lunarText],
+      [copy.zodiac, info.zodiac],
+      [copy.solarTerm, info.solarTerm],
+    ];
+    target.innerHTML = rows.map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`).join("");
+    return info;
+  }
+
   function tickLive() {
-    renderZoneRows(liveBody, new Date());
+    const now = new Date();
+    renderZoneRows(liveBody, now);
+    const info = renderCalendar(todayCalendar, now);
+    renderHolidayRows(todayHolidayBody, info.holidays);
   }
 
   function render(info) {
@@ -195,10 +236,14 @@
       [copy.local, info.local],
     ];
     resultEl.innerHTML = rows.map(([label, value]) => `<dt>${label}</dt><dd class="mono">${value}</dd>`).join("");
+    const calendar = renderCalendar(convertCalendar, info.date);
+    renderHolidayRows(convertHolidayBody, calendar.holidays);
     renderZoneRows(convertBody, info.date);
     emptyEl.hidden = true;
     errorEl.hidden = true;
     resultEl.hidden = false;
+    convertCalendar.hidden = false;
+    convertHolidayWrap.hidden = false;
     convertWrap.hidden = false;
     lastInstant = info.date;
   }
@@ -210,6 +255,8 @@
       emptyEl.hidden = true;
       resultEl.hidden = true;
       convertWrap.hidden = true;
+      convertCalendar.hidden = true;
+      convertHolidayWrap.hidden = true;
       errorEl.hidden = false;
       errorEl.textContent = error?.code === "EMPTY" ? t().errorEmpty : t().errorInvalid;
       lastInstant = null;
@@ -261,6 +308,44 @@
     errorEl.hidden = true;
     resultEl.hidden = true;
     convertWrap.hidden = true;
+    convertCalendar.hidden = true;
+    convertHolidayWrap.hidden = true;
+  });
+  document.getElementById("offset-btn").addEventListener("click", () => {
+    const copy = t();
+    const seconds = Number(offsetSeconds.value);
+    const days = Number(offsetDays.value);
+    if (!Number.isFinite(seconds) || !Number.isFinite(days)) {
+      offsetError.hidden = false;
+      offsetError.textContent = copy.errorOffset;
+      offsetResult.hidden = true;
+      offsetWrap.hidden = true;
+      return;
+    }
+    if (offsetBase.value === "converted" && !lastInstant) {
+      offsetError.hidden = false;
+      offsetError.textContent = copy.errorNeedConvert;
+      offsetResult.hidden = true;
+      offsetWrap.hidden = true;
+      return;
+    }
+    const base = offsetBase.value === "converted" ? lastInstant : new Date();
+    const shifted = window.TimeCalendarLogic.shiftInstant(base, seconds, days, localZone);
+    const info = window.TimeToolLogic.describeInstant(String(shifted.getTime()), localZone);
+    const calendar = window.TimeCalendarLogic.describeCalendar(shifted, calendarLang(), localZone);
+    offsetResult.innerHTML = [
+      [copy.offsetResult, info.local],
+      [copy.epochSeconds, String(info.epochSeconds)],
+      [copy.lunar, calendar.lunarText],
+      [copy.zodiac, calendar.zodiac],
+      [copy.solarTerm, calendar.solarTerm],
+    ]
+      .map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`)
+      .join("");
+    renderZoneRows(offsetBody, shifted);
+    offsetError.hidden = true;
+    offsetResult.hidden = false;
+    offsetWrap.hidden = false;
   });
   zoneInput.addEventListener("change", () => {
     if (input.value) convert();
@@ -268,5 +353,6 @@
   document.addEventListener("tools:lang", () => {
     refreshWatched();
     if (input.value) convert();
+    if (!offsetResult.hidden) document.getElementById("offset-btn").click();
   });
 })();
