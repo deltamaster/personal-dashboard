@@ -86,7 +86,7 @@
 
   function nodeCenter(id) {
     const el = nodesEl.querySelector('[data-id="' + id + '"]');
-    if (!el) return { x: 0, y: 0 };
+    if (!el) return null;
     return {
       x: el.offsetLeft + el.offsetWidth / 2,
       y: el.offsetTop + el.offsetHeight / 2,
@@ -156,6 +156,7 @@
       if (logic.PLACEABLE.includes(edge.to) && !state.placed.includes(edge.to)) return;
       const a = nodeCenter(edge.from);
       const b = nodeCenter(edge.to);
+      if (!a || !b) return;
       const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
       const mid = (a.x + b.x) / 2;
       path.setAttribute("d", "M " + a.x + " " + a.y + " C " + mid + " " + a.y + ", " + mid + " " + b.y + ", " + b.x + " " + b.y);
@@ -268,21 +269,34 @@
     resultEl.hidden = true;
     metricsEl.hidden = true;
     runLog.innerHTML = "";
-    packetsEl.innerHTML = "";
+    clearPackets();
     runStatus.textContent = t("run.idle");
     showBanner("", false);
     render();
   });
 
+  let packetGen = 0;
+
+  function clearPackets() {
+    packetGen += 1;
+    packetsEl.innerHTML = "";
+  }
+
   function animatePacket(path, kind) {
     if (!path || path.length < 2) return;
+    const gen = packetGen;
     const dot = document.createElement("div");
     dot.className = "packet" + (kind === "fail" ? " fail" : "");
     packetsEl.appendChild(dot);
-    const points = path.map(nodeCenter);
     const start = performance.now();
     const duration = 700;
     function frame(now) {
+      if (gen !== packetGen || !dot.isConnected) return;
+      const points = path.map(nodeCenter);
+      if (points.some((point) => !point)) {
+        requestAnimationFrame(frame);
+        return;
+      }
       const tnorm = Math.min(1, (now - start) / duration);
       const segs = points.length - 1;
       const scaled = tnorm * segs;
@@ -290,6 +304,10 @@
       const local = scaled - i;
       const a = points[i];
       const b = points[i + 1];
+      if (!a || !b) {
+        dot.remove();
+        return;
+      }
       dot.style.left = a.x + (b.x - a.x) * local - 4 + "px";
       dot.style.top = a.y + (b.y - a.y) * local - 4 + "px";
       if (tnorm < 1) requestAnimationFrame(frame);
@@ -334,7 +352,7 @@
     if (running) return;
     running = true;
     lastFlags = {};
-    packetsEl.innerHTML = "";
+    clearPackets();
     runLog.innerHTML = "";
     resultEl.hidden = true;
     metricsEl.hidden = true;
