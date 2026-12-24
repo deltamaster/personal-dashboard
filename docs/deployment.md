@@ -40,7 +40,7 @@ After first apply:
 
 FC runtime env for the dashboard API (set by Terraform and refreshed on Deploy API) includes Auth.js vars, OTS, vault + web bucket names, and `OSS_MEDIA_BUCKET` equal to the web bucket. `AUTH_URL` must be the stack CDN origin.
 
-**Public site (`www.huhansen.cn` / QA `www-qa.huhansen.com`):** provision via Terraform (`create_www_site = true` on both stacks). Deploy pages with **Actions → Deploy Public Site** or a push under `public-site/` (`main` → prod, other branches → QA). Song list page: `public-site/songs/` (`/songs/`). Browser-only toolbox: `public-site/tools/` (`/tools/`). Data: OTS `www_songs` on that stack's dashboard instance. Public read: FC `www-songs` / `www-songs-qa` at `GET /api/songs` (pay-per-invocation, no provisioned instances). Dashboard edits: `/songs/` with `requireSession` on songs API handlers. Deploy the songs function with **Actions → Deploy www songs API** after Terraform creates it. Optional import: `node scripts/www-songs.mjs --prod import --from mysonglist`. DNS: Alibaba CNAME `www` → Terraform output `www_cdn_cname`; Cloudflare proxied CNAME `www-qa` → QA `www_cdn_cname`. Hero layout: [public-site/LAYOUT.md](../public-site/LAYOUT.md).
+**Public site (`www.huhansen.cn` / QA `www-qa.huhansen.com`):** provision via Terraform (`create_www_site = true` on both stacks). Deploy pages with **Actions → Deploy Public Site** or a push under `public-site/` (`main` → prod, other branches → QA). Song list page: `public-site/songs/` (`/songs/`). Browser-only toolbox: `public-site/tools/` (`/tools/`). Level 0 architecture game demo: `public-site/game/` (`/game/`). Data: OTS `www_songs` on that stack's dashboard instance. Public read: FC `www-songs` / `www-songs-qa` at `GET /api/songs` (pay-per-invocation, no provisioned instances). Dashboard edits: `/songs/` with `requireSession` on songs API handlers. Deploy the songs function with **Actions → Deploy www songs API** after Terraform creates it. Optional import: `node scripts/www-songs.mjs --prod import --from mysonglist`. DNS: Alibaba CNAME `www` → Terraform output `www_cdn_cname`; Cloudflare proxied CNAME `www-qa` → QA `www_cdn_cname`. Hero layout: [public-site/LAYOUT.md](../public-site/LAYOUT.md).
 
 ---
 
@@ -58,10 +58,12 @@ FC runtime env for the dashboard API (set by Terraform and refreshed on Deploy A
 | Web bucket JS/CSS, `/travel/images/…`, `/movies/posters/…` | 200 via CDN |
 | `https://www.huhansen.cn/songs/` | Public song list |
 | `https://www.huhansen.cn/tools/` | Public browser-only toolbox |
+| `https://www.huhansen.cn/game/` | Level 0 architecture game demo |
 | `GET https://www.huhansen.cn/api/songs` | 200 JSON, no cookie |
 | `https://www-qa.huhansen.com/` | QA public site homepage |
 | `https://www-qa.huhansen.com/songs/` | QA public song list |
 | `https://www-qa.huhansen.com/tools/` | QA browser-only toolbox |
+| `https://www-qa.huhansen.com/game/` | QA Level 0 architecture game demo |
 | `GET https://www-qa.huhansen.com/api/songs` | 200 JSON, no cookie |
 
 ---

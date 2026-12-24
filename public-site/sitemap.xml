@@ -19,6 +19,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.huhansen.cn/game/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://www.huhansen.cn/tools/x509/</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>架构演进 · Level 0 | Hansen Hu</title>
+    <meta
+      name="description"
+      content="从客厅里的一台旧电脑开始，看个人网站怎样暴露在公网上。Level 0 试玩，全部在浏览器本地运行。"
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://www.huhansen.cn/game/" />
+    <meta name="theme-color" content="#050508" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/game/game.css?v=4" />
+  </head>
+  <body>
+    <div class="scanlines" aria-hidden="true"></div>
+    <header class="top">
+      <nav class="nav">
+        <a href="/" data-i18n="nav.home">首页</a>
+        <a href="/game/" aria-current="page" data-i18n="nav.game">架构演进</a>
+      </nav>
+      <p class="save-note" id="save-note"></p>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="kicker" data-i18n="kicker">// LEVEL 0</p>
+        <h1 data-i18n="title">客厅里的个人网站</h1>
+        <p class="lead" data-i18n="lead">
+          静态博客跑在家里的旧电脑上，路由器把端口映射到公网，再用 DDNS 跟上会变的家庭 IP。能打开，不等于能稳定对外。
+        </p>
+        <p class="goal" data-i18n="goal">过关：外部能稳定访问，并且有一份可恢复的备份。</p>
+      </section>
+
+      <p class="banner" id="banner" hidden></p>
+
+      <section class="board">
+        <aside class="panel palette">
+          <h2 data-i18n="palette.title">组件库</h2>
+          <p class="hint" data-i18n="palette.hint">拖到画布上，或点「放入」。每件都会自动接到该接的位置。</p>
+          <ul id="palette-list" class="palette-list"></ul>
+        </aside>
+
+        <section class="panel canvas-panel">
+          <div class="canvas-head">
+            <h2 data-i18n="canvas.title">架构画布</h2>
+            <button type="button" class="btn" id="connect-btn" data-i18n="canvas.connect">连线</button>
+          </div>
+          <p class="hint" data-i18n="canvas.hint">点击节点查看说明。连线：先点起点，再点终点。不合法的连接会说明原因。</p>
+          <div class="canvas-scroll">
+            <div class="canvas" id="canvas" tabindex="0">
+              <div class="zone zone-public" data-i18n="zone.public">公网</div>
+              <div class="zone zone-home" data-i18n="zone.home">家里 · 客厅</div>
+              <svg class="wires" id="wires" aria-hidden="true"></svg>
+              <div class="packets" id="packets"></div>
+              <div class="nodes" id="nodes"></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel inspector">
+          <h2 data-i18n="inspector.title">检查</h2>
+          <div id="inspector-body"></div>
+        </aside>
+      </section>
+
+      <section class="panel run-panel">
+        <div class="run-head">
+          <h2 data-i18n="run.title">短运行</h2>
+          <div class="run-actions">
+            <label>
+              <span data-i18n="run.incident">注入故障</span>
+              <select id="incident">
+                <option value="auto" data-i18n="run.auto">自动（优先打当前缺口）</option>
+                <option value="scan" data-i18n="run.scan">扫描</option>
+                <option value="disk" data-i18n="run.disk">硬盘损坏</option>
+                <option value="power" data-i18n="run.power">家里断电</option>
+                <option value="dns" data-i18n="run.dns">DNS / DDNS 失效</option>
+              </select>
+            </label>
+            <button type="button" class="btn primary" id="run-btn" data-i18n="run.start">运行模拟</button>
+            <button type="button" class="btn" id="reset-btn" data-i18n="run.reset">恢复开局</button>
+          </div>
+        </div>
+        <p class="run-status" id="run-status" data-i18n="run.idle">还没跑。先看架构，再运行一次短模拟。</p>
+        <div class="metrics" id="metrics" hidden>
+          <div><span data-i18n="metrics.avail">可用性</span><strong id="metric-avail">—</strong></div>
+          <div><span data-i18n="metrics.ok">成功请求</span><strong id="metric-ok">—</strong></div>
+          <div><span data-i18n="metrics.fail">失败请求</span><strong id="metric-fail">—</strong></div>
+          <div><span data-i18n="metrics.security">安全</span><strong id="metric-sec">—</strong></div>
+        </div>
+        <ol class="log" id="run-log"></ol>
+        <article class="result" id="result" hidden></article>
+      </section>
+
+      <section class="panel model">
+        <h2 data-i18n="model.title">模型说明</h2>
+        <p class="hint" data-i18n="model.lead">这是简化模型，用来看因果，不是容量规划工具。数字是教学用的相对量。</p>
+        <ul id="model-list"></ul>
+      </section>
+    </main>
+
+    <script src="/game/strings.js?v=4"></script>
+    <script src="/game/game-logic.js?v=4"></script>
+    <script src="/game/game.js?v=4"></script>
+  </body>
+</html>

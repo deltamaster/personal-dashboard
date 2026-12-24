@@ -155,6 +155,7 @@ window.SITE_I18N = {
     footer: {
       tools: "工具箱",
       songs: "歌单",
+      game: "架构演进",
     },
   },
   en: {
@@ -314,6 +315,7 @@ window.SITE_I18N = {
     footer: {
       tools: "Tools",
       songs: "Songs",
+      game: "Architecture Evolve",
     },
   },
 };
